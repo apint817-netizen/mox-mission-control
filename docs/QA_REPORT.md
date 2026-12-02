@@ -43,6 +43,10 @@
   - Accessibility: **100** (desktop & mobile)
   - Best Practices: **100** (desktop & mobile)
   - SEO: **91** (desktop & mobile; `robots.txt` отсутствует на локальном предпросмотре)
+  - Performance score (`lighthouse_audit`): **NOT AVAILABLE** (инструмент MCP `lighthouse_audit` исключает расчёт балла Performance).
+- **Performance Trace (`chrome-devtools:performance_start_trace`, cold load `ignoreCache: true`, `http://127.0.0.1:4173/`, CPU `1x`, без троттлинга сети):**
+  - **LCP:** `193 ms` (TTFB `4 ms`, Render delay `188 ms`; целевой ориентир `<= 2500 ms`)
+  - **CLS:** `0.00` (целевой ориентир `<= 0.1`)
 
 ---
 
