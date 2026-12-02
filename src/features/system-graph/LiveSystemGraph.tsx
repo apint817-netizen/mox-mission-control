@@ -55,34 +55,41 @@ const STATUS_META: Record<GraphNodeStatus, { label: string; stroke: string; fill
 function computeLayout(snapshot: GraphSnapshot): {
   positioned: PositionedNode[];
   nodeMap: Record<string, PositionedNode>;
+  colOfNode: Record<string, number>;
   viewHeight: number;
 } {
-  const leftNodes = snapshot.nodes.filter((n) => n.kind === 'actor' || n.kind === 'agent');
-  const centerNodes = snapshot.nodes.filter(
-    (n) => n.kind === 'process' || n.kind === 'module',
-  );
-  const rightNodes = snapshot.nodes.filter(
-    (n) => n.kind === 'data' || n.kind === 'control' || n.kind === 'risk',
-  );
+  const col0Nodes = snapshot.nodes.filter((n) => n.kind === 'actor' || n.kind === 'agent');
+  const col1Nodes = snapshot.nodes.filter((n) => n.kind === 'process' || n.kind === 'module');
+  const col2Nodes = snapshot.nodes.filter((n) => n.kind === 'data' || n.kind === 'control');
+  const col3Nodes = snapshot.nodes.filter((n) => n.kind === 'risk');
 
   const columns: Array<{ nodes: GraphNode[]; x: number; w: number }> = [
-    { nodes: leftNodes, x: 20, w: 170 },
-    { nodes: centerNodes, x: 235, w: 190 },
-    { nodes: rightNodes, x: 470, w: 190 },
+    { nodes: col0Nodes, x: 18, w: 170 },
+    { nodes: col1Nodes, x: 224, w: 184 },
+    { nodes: col2Nodes, x: 444, w: 176 },
+    { nodes: col3Nodes, x: 656, w: 196 },
   ];
 
-  const maxRows = Math.max(leftNodes.length, centerNodes.length, rightNodes.length, 2);
-  const rowStep = 76;
-  const viewHeight = Math.max(260, maxRows * rowStep + 40);
+  const maxRows = Math.max(
+    col0Nodes.length,
+    col1Nodes.length,
+    col2Nodes.length,
+    col3Nodes.length,
+    2,
+  );
+  const nodeHeight = 64;
+  const rowStep = 82;
+  const viewHeight = Math.max(280, maxRows * rowStep + 36);
 
   const positioned: PositionedNode[] = [];
   const nodeMap: Record<string, PositionedNode> = {};
+  const colOfNode: Record<string, number> = {};
 
-  for (const col of columns) {
+  columns.forEach((col, colIdx) => {
     const count = col.nodes.length;
-    if (count === 0) continue;
-    const totalHeight = (count - 1) * rowStep + 52;
-    const startY = Math.max(20, (viewHeight - totalHeight) / 2);
+    if (count === 0) return;
+    const totalHeight = (count - 1) * rowStep + nodeHeight;
+    const startY = Math.max(18, (viewHeight - totalHeight) / 2);
 
     col.nodes.forEach((node, idx) => {
       const item: PositionedNode = {
@@ -90,19 +97,40 @@ function computeLayout(snapshot: GraphSnapshot): {
         x: col.x,
         y: startY + idx * rowStep,
         width: col.w,
-        height: 54,
+        height: nodeHeight,
       };
       positioned.push(item);
       nodeMap[item.id] = item;
+      colOfNode[item.id] = colIdx;
     });
-  }
+  });
 
-  return { positioned, nodeMap, viewHeight };
+  return { positioned, nodeMap, colOfNode, viewHeight };
 }
 
-function truncateLabel(text: string, maxLen: number): string {
-  if (text.length <= maxLen) return text;
-  return `${text.slice(0, maxLen - 1)}…`;
+function wrapLabelLines(text: string, maxCharsPerLine: number): [string, string?] {
+  if (text.length <= maxCharsPerLine) return [text];
+  const words = text.split(/\s+/);
+  let line1 = '';
+  let i = 0;
+  for (; i < words.length; i++) {
+    const word = words[i] ?? '';
+    const candidate = line1 ? `${line1} ${word}` : word;
+    if (candidate.length <= maxCharsPerLine) {
+      line1 = candidate;
+    } else {
+      break;
+    }
+  }
+  if (!line1 && words[0]) {
+    line1 = words[0].slice(0, maxCharsPerLine - 1) + '…';
+    i = 1;
+  }
+  const rest = words.slice(i).join(' ');
+  if (!rest) return [line1];
+  const line2 =
+    rest.length <= maxCharsPerLine ? rest : `${rest.slice(0, maxCharsPerLine - 1)}…`;
+  return [line1, line2];
 }
 
 function GraphCanvas({
@@ -116,12 +144,16 @@ function GraphCanvas({
   onSelectNode: (id: string) => void;
   compact?: boolean;
 }) {
-  const { positioned, nodeMap, viewHeight } = useMemo(() => computeLayout(snapshot), [snapshot]);
+  const { positioned, nodeMap, colOfNode, viewHeight } = useMemo(
+    () => computeLayout(snapshot),
+    [snapshot],
+  );
+  const markerId = useId();
 
   return (
     <svg
-      viewBox={`0 0 680 ${viewHeight}`}
-      className={compact ? 'h-[168px] w-full' : 'h-auto w-full'}
+      viewBox={`0 0 870 ${viewHeight}`}
+      className={compact ? 'h-[176px] w-full' : 'h-auto w-full'}
       role={compact ? undefined : 'group'}
       aria-hidden={compact ? true : undefined}
       aria-label={
@@ -132,40 +164,83 @@ function GraphCanvas({
     >
       <defs>
         <marker
-          id="arrow-sand"
+          id={markerId}
           viewBox="0 0 10 10"
           refX="8"
           refY="5"
-          markerWidth="6"
-          markerHeight="6"
+          markerWidth="5.5"
+          markerHeight="5.5"
           orient="auto-start-reverse"
         >
-          <path d="M 0 1 L 8 5 L 0 9 z" fill="#8d998b" />
+          <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#8d998b" />
         </marker>
       </defs>
 
-      {/* Edges */}
+      {/* Subtle column guide hairlines */}
+      {[206, 426, 638].map((lineX) => (
+        <line
+          key={lineX}
+          x1={lineX}
+          y1={12}
+          x2={lineX}
+          y2={viewHeight - 12}
+          stroke="rgba(255,255,255,0.04)"
+          strokeDasharray="2 6"
+        />
+      ))}
+
+      {/* Edges routed strictly between columns or cleanly along a side gutter */}
       {snapshot.edges.map((edge) => {
         const src = nodeMap[edge.sourceId];
         const dst = nodeMap[edge.targetId];
         if (!src || !dst) return null;
 
-        const x1 = src.x + src.width;
-        const y1 = src.y + src.height / 2;
-        const x2 = dst.x;
-        const y2 = dst.y + dst.height / 2;
-        const dx = Math.max(24, (x2 - x1) * 0.5);
+        const srcCol = colOfNode[src.id] ?? 0;
+        const dstCol = colOfNode[dst.id] ?? 0;
+        const isHighlighted =
+          selectedNodeId === edge.sourceId || selectedNodeId === edge.targetId;
         const isDashed = edge.kind === 'verification' || edge.kind === 'permission';
+
+        let pathD: string;
+        if (srcCol === dstCol) {
+          // Same-column link routed vertically center-to-center in the tight gap between stacked rows
+          const cx = src.x + src.width / 2;
+          const goingDown = dst.y > src.y;
+          const yStart = goingDown ? src.y + src.height : src.y;
+          const yEnd = goingDown ? dst.y - 2 : dst.y + dst.height + 2;
+          pathD = `M ${cx} ${yStart} L ${cx} ${yEnd}`;
+        } else if (srcCol < dstCol) {
+          const x1 = src.x + src.width;
+          const y1 = src.y + src.height / 2;
+          const x2 = dst.x - 2;
+          const y2 = dst.y + dst.height / 2;
+          const dx = Math.max(18, (x2 - x1) * 0.48);
+          pathD = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+        } else {
+          // Fallback backward hop along bottom margin rather than cutting through cards
+          const x1 = src.x + src.width / 2;
+          const y1 = src.y + src.height;
+          const x2 = dst.x + dst.width / 2;
+          const y2 = dst.y + dst.height;
+          const laneY = Math.max(y1, y2) + 18;
+          pathD = `M ${x1} ${y1} C ${x1} ${laneY}, ${x2} ${laneY}, ${x2} ${y2}`;
+        }
 
         return (
           <path
             key={edge.id}
-            d={`M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`}
+            d={pathD}
             fill="none"
-            stroke={edge.kind === 'verification' ? '#c8b58d' : '#525c51'}
-            strokeWidth={edge.kind === 'data_flow' ? 2 : 1.5}
+            stroke={
+              isHighlighted
+                ? '#c8b58d'
+                : edge.kind === 'verification'
+                  ? 'rgba(200, 181, 141, 0.55)'
+                  : '#4d564c'
+            }
+            strokeWidth={isHighlighted ? 2 : edge.kind === 'data_flow' ? 1.75 : 1.35}
             strokeDasharray={isDashed ? '4 4' : undefined}
-            markerEnd="url(#arrow-sand)"
+            markerEnd={`url(#${markerId})`}
           />
         );
       })}
@@ -174,6 +249,8 @@ function GraphCanvas({
       {positioned.map((node) => {
         const meta = STATUS_META[node.status];
         const isSelected = selectedNodeId === node.id;
+        const maxChars = node.width >= 190 ? 23 : 20;
+        const [line1, line2] = wrapLabelLines(node.label, maxChars);
 
         return (
           <g key={node.id}>
@@ -182,10 +259,10 @@ function GraphCanvas({
               y={node.y}
               width={node.width}
               height={node.height}
-              rx={6}
-              fill={isSelected ? '#282d28' : meta.fill}
+              rx={7}
+              fill={isSelected ? '#272c28' : '#171a18'}
               stroke={isSelected ? '#e8d8b6' : meta.stroke}
-              strokeWidth={isSelected ? 2.25 : 1.35}
+              strokeWidth={isSelected ? 2 : 1.25}
               role={compact ? undefined : 'button'}
               tabIndex={compact ? undefined : 0}
               aria-label={
@@ -207,13 +284,22 @@ function GraphCanvas({
               }
               className={compact ? undefined : 'cursor-pointer focus:outline-none'}
             />
+            {/* Status tint header strip */}
+            <circle
+              aria-hidden="true"
+              pointerEvents="none"
+              cx={node.x + 12}
+              cy={node.y + 15}
+              r={3}
+              fill={meta.stroke}
+            />
             <text
               aria-hidden="true"
               pointerEvents="none"
-              x={node.x + 10}
+              x={node.x + 20}
               y={node.y + 18}
               fill={meta.text}
-              fontSize="10"
+              fontSize="9.5"
               fontFamily="IBM Plex Mono, monospace"
               letterSpacing="0.06em"
             >
@@ -222,15 +308,29 @@ function GraphCanvas({
             <text
               aria-hidden="true"
               pointerEvents="none"
-              x={node.x + 10}
-              y={node.y + 38}
+              x={node.x + 11}
+              y={line2 ? node.y + 36 : node.y + 42}
               fill="#f1ede3"
-              fontSize="12.5"
+              fontSize="12"
               fontWeight="600"
               fontFamily="Manrope, sans-serif"
             >
-              {truncateLabel(node.label, 22)}
+              {line1}
             </text>
+            {line2 && (
+              <text
+                aria-hidden="true"
+                pointerEvents="none"
+                x={node.x + 11}
+                y={node.y + 52}
+                fill="#d6d2c7"
+                fontSize="11.5"
+                fontWeight="500"
+                fontFamily="Manrope, sans-serif"
+              >
+                {line2}
+              </text>
+            )}
           </g>
         );
       })}
