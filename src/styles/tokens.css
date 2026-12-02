@@ -1,0 +1,59 @@
+:root {
+  /* Core Palette — Editorial Tech × Architectural Systems */
+  --bg-canvas: #141615;
+  --bg-surface: #1d211e;
+  --bg-surface-raised: #282d28;
+  --bg-overlay: rgba(14, 16, 15, 0.86);
+
+  /* Structural & Interactive Borders */
+  --border-subtle: #323a32;
+  --border-interactive: #6c786b;
+  --border-strong: #8d998b;
+
+  /* Text Hierarchy (WCAG 2.2 AA verified against canvas/surfaces) */
+  --text-primary: #f1ede3;
+  --text-secondary: #c1c6bc;
+  --text-muted: #9aa397;
+
+  /* Semantic & Accent Tokens */
+  --accent-sand: #c8b58d;
+  --accent-sand-strong: #dbc9a3;
+  --accent-sand-tint: rgba(200, 181, 141, 0.12);
+
+  --status-verified: #a3b99a;
+  --status-verified-tint: rgba(163, 185, 154, 0.14);
+
+  --status-warning: #d4ae75;
+  --status-warning-tint: rgba(212, 174, 117, 0.14);
+
+  --status-critical: #e3a096;
+  --status-critical-tint: rgba(227, 160, 150, 0.15);
+
+  --focus-ring: #e8d8b6;
+
+  /* Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+
+  /* Radii */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Motion Tokens (aligned with transitions-dev) */
+  --duration-quick: 150ms;
+  --duration-fast: 220ms;
+  --duration-medium: 320ms;
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Layout */
+  --container-max: 1440px;
+}
