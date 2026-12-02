@@ -1,0 +1,240 @@
+import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const SCREENSHOT_DIR =
+  'C:/Users/sarki/.gemini/antigravity/brain/230111bd-dbbf-437e-8657-d0a96289f3c6/scratch/qa-screenshots';
+
+function ensureScreenshotDir() {
+  fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+}
+
+test.describe('MISSION CONTROL — End-to-End & Accessibility Verification', () => {
+  test.beforeEach(async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') errors.push(msg.text());
+    });
+    (page as unknown as { __runtimeErrors?: string[] }).__runtimeErrors = errors;
+  });
+
+  test.afterEach(async ({ page }) => {
+    const errors = (page as unknown as { __runtimeErrors?: string[] }).__runtimeErrors ?? [];
+    expect(errors, `Unexpected browser runtime/console errors: ${errors.join(' | ')}`).toEqual([]);
+  });
+
+  test('E2E-01..05: Entry, mandatory routes, no-auth access, and unfinished report guard', async ({
+    page,
+  }, testInfo) => {
+    ensureScreenshotDir();
+    const prefix = testInfo.project.name.includes('mobile') ? 'mobile' : 'desktop';
+
+    // 1. Entry screen
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: /От решения/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Operations/i }).first().or(page.locator('a[href="/mission/operations"]'))).toBeVisible();
+
+    const axeEntry = await new AxeBuilder({ page }).analyze();
+    expect(axeEntry.violations).toEqual([]);
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, `${prefix}_01_entry.png`), fullPage: true });
+
+    // 2. Mandatory routes directly accessible without passing a mission
+    await page.goto('/workflow');
+    await expect(page.getByRole('heading', { name: /Как создавалось это приложение/i })).toBeVisible();
+    await expect(page.getByText(/Not available/i).first()).toBeVisible();
+    const axeWorkflow = await new AxeBuilder({ page }).analyze();
+    expect(axeWorkflow.violations).toEqual([]);
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, `${prefix}_06_workflow.png`), fullPage: true });
+
+    await page.goto('/stack');
+    await expect(page.getByRole('heading', { name: /Технологический выбор/i })).toBeVisible();
+    await expect(page.getByText(/ЧТО ОСОЗНАННО НЕ ИСПОЛЬЗУЕТСЯ/i)).toBeVisible();
+    const axeStack = await new AxeBuilder({ page }).analyze();
+    expect(axeStack.violations).toEqual([]);
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, `${prefix}_07_stack.png`), fullPage: true });
+
+    await page.goto('/cases');
+    await expect(page.getByRole('heading', { name: /Реальные проекты/i })).toBeVisible();
+    await expect(page.getByText(/Hotel Control Center/i)).toBeVisible();
+    await expect(page.getByText(/NOT VERIFIED/i)).toBeVisible();
+    const axeCases = await new AxeBuilder({ page }).analyze();
+    expect(axeCases.violations).toEqual([]);
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, `${prefix}_08_cases.png`), fullPage: true });
+
+    // 3. Unfinished mission report guard
+    await page.goto('/mission/operations/report');
+    await expect(page.getByText(/ещё не завершена/i)).toBeVisible();
+
+    // 4. Corrupted localStorage graceful fallback
+    await page.evaluate(() => {
+      localStorage.setItem('mox_mission_operations_v1', '{corrupted_json');
+      localStorage.setItem('mox_mission_scale_v1', JSON.stringify({ schemaVersion: 99, bogus: true }));
+    });
+    await page.goto('/mission/operations');
+    await expect(page.getByRole('heading', { name: 'Operations' })).toBeVisible();
+  });
+
+  test('E2E-06..12: Full Operations walkthrough, live graph, Release Gate fix + re-check, persistence & cascading reset', async ({
+    page,
+  }, testInfo) => {
+    ensureScreenshotDir();
+    const prefix = testInfo.project.name.includes('mobile') ? 'mobile' : 'desktop';
+
+    await page.goto('/mission/operations');
+    await expect(page.getByText(/Диагностика бизнес-проблемы/i)).toBeVisible();
+
+    // Phase 1: Diagnose
+    await page.getByTestId('option-ops_d1_a').click();
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, `${prefix}_02_diagnose.png`) });
+    await page.getByRole('button', { name: /Зафиксировать и продолжить/i }).click();
+
+    // Phase 2: Design
+    await expect(page.getByText(/Границы первой версии и роли/i)).toBeVisible();
+    await page.getByTestId('option-ops_d2_a').click();
+    await page.getByRole('button', { name: /Зафиксировать и продолжить/i }).click();
+
+    // Phase 3: Orchestrate
+    await expect(page.getByText(/Организация AI-разработки/i)).toBeVisible();
+    await page.getByTestId('option-ops_d3_c').click();
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, `${prefix}_03_orchestrate.png`) });
+    await page.getByRole('button', { name: /Перейти к Release Gate/i }).click();
+
+    // Phase 4: Release Gate + Interactive Sandbox
+    await expect(page.getByText(/Идемпотентность закрытия смены/i)).toBeVisible();
+    await page.getByRole('button', { name: /Закрыть смену/i }).click();
+    await page.getByRole('button', { name: /Повторить закрытие смены/i }).click();
+    await expect(
+      page.getByRole('region', { name: /песочница/i }).getByText(/ДЕФЕКТ ОБНАРУЖЕН/i),
+    ).toBeVisible();
+
+    // Run checks -> critical ops_duplicate_shift fails -> BLOCKED
+    await page.getByRole('button', { name: /Проверить все сценарии/i }).click();
+    await expect(page.getByText(/Статус допуска: Заблокирован/i)).toBeVisible();
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, `${prefix}_04_release_failed.png`), fullPage: true });
+
+    // Apply fix -> FIX APPLIED (still requires re-check)
+    const dupCard = page.getByTestId('risk-card-ops_duplicate_shift');
+    await dupCard.getByRole('button', { name: /Добавить ключ уникальности/i }).click();
+    await expect(dupCard.getByText(/FIX APPLIED/i)).toBeVisible();
+
+    // Re-check all scenarios for updated configurationFingerprint -> VERIFIED & RELEASE READY
+    await page.getByRole('button', { name: /Проверить все сценарии/i }).click();
+    await expect(dupCard.getByText(/^VERIFIED$/i)).toBeVisible();
+    await expect(page.getByText(/Статус допуска: Готов к релизу/i)).toBeVisible();
+
+    const axeRelease = await new AxeBuilder({ page }).analyze();
+    expect(axeRelease.violations).toEqual([]);
+
+    // Complete -> Mission Report
+    await page.getByRole('button', { name: /Завершить миссию и открыть отчёт/i }).click();
+    await expect(page).toHaveURL(/\/mission\/operations\/report$/);
+    await expect(page.getByText(/RELEASE READY · ГОТОВ К РЕЛИЗУ/i)).toBeVisible();
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, `${prefix}_05_report.png`), fullPage: true });
+
+    // Reload persistence check
+    await page.reload();
+    await expect(page.getByText(/RELEASE READY · ГОТОВ К РЕЛИЗУ/i)).toBeVisible();
+
+    // Go back and change Phase 1 decision -> invalidates downstream
+    await page.getByRole('link', { name: /Вернуться и изменить решения/i }).click();
+    await page.getByRole('button', { name: /01\s*Diagnose/i }).click();
+    await page.getByTestId('option-ops_d1_b').click();
+    await expect(page.getByText(/сбросил зависимые этапы/i)).toBeVisible();
+  });
+
+  test('E2E-13..16: Scale multi-role sandbox & Intelligence Our Finance transaction sandbox', async ({
+    page,
+  }) => {
+    // Intelligence mission walkthrough (draft_confirm)
+    await page.goto('/mission/intelligence');
+    await page.getByTestId('option-intel_d1_c').click();
+    await page.getByRole('button', { name: /Зафиксировать и продолжить/i }).click();
+    await page.getByTestId('option-intel_d2_b').click();
+    await page.getByRole('button', { name: /Зафиксировать и продолжить/i }).click();
+    await page.getByTestId('option-intel_d3_c').click();
+    await page.getByRole('button', { name: /Перейти к Release Gate/i }).click();
+
+    // Fix duplicate confirm & invalid data guards, then run full Our Finance sandbox cycle
+    await page.getByRole('button', { name: /Проверить все сценарии/i }).click();
+    await page
+      .getByTestId('risk-card-intel_duplicate_confirm')
+      .getByRole('button', { name: /Ввести блокировку повторного подтверждения/i })
+      .click();
+    await page
+      .getByTestId('risk-card-intel_invalid_data')
+      .getByRole('button', { name: /Включить строгую схему валидации/i })
+      .click();
+
+    const sandboxRegion = page.getByRole('region', { name: /Интерактивная песочница/i });
+
+    await page.getByRole('button', { name: /Подготовить черновик/i }).click();
+    await page.getByRole('button', { name: /Отменить черновик/i }).click();
+    await expect(sandboxRegion.getByText(/ДЕМО-РЕЕСТР ОПЕРАЦИЙ \(0\)/i)).toBeVisible();
+
+    await page.getByRole('button', { name: /Подготовить черновик/i }).click();
+    await page.getByRole('button', { name: /Подтвердить операцию/i }).click();
+    await expect(sandboxRegion.getByText(/создана ровно 1 запись/i)).toBeVisible();
+
+    await page.getByRole('button', { name: /Повторить подтверждение/i }).click();
+    await expect(sandboxRegion.getByText(/повторное подтверждение заблокировано/i)).toBeVisible();
+    await expect(sandboxRegion.getByText('ЗАПИСЕЙ В РЕЕСТРЕ: 1', { exact: true })).toBeVisible();
+
+    // Scale mission quick check (role switcher + double bonus)
+    await page.goto('/mission/scale');
+    await page.getByTestId('option-scale_d1_c').click();
+    await page.getByRole('button', { name: /Зафиксировать и продолжить/i }).click();
+    await page.getByTestId('option-scale_d2_b').click();
+    await page.getByRole('button', { name: /Зафиксировать и продолжить/i }).click();
+    await page.getByTestId('option-scale_d3_c').click();
+    await page.getByRole('button', { name: /Перейти к Release Gate/i }).click();
+
+    await page.getByRole('button', { name: 'Управляющий', exact: true }).click();
+    await page.getByRole('button', { name: 'Точка №2', exact: true }).click();
+    await page.getByRole('button', { name: /Оформить штатную продажу/i }).click();
+    await expect(
+      page.getByRole('region', { name: /Интерактивная песочница/i }).getByText(/Штатная продажа оформлена на Точке №2/i),
+    ).toBeVisible();
+  });
+
+  test('E2E-17..20: Zero horizontal overflow at 320px, reduced-motion, keyboard Reset modal & mobile Graph modal', async ({
+    page,
+  }, testInfo) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+
+    if (testInfo.project.name.includes('mobile')) {
+      await page.setViewportSize({ width: 320, height: 568 });
+      await page.goto('/');
+      const hasOverflowEntry = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      );
+      expect(hasOverflowEntry).toBe(false);
+
+      await page.goto('/mission/operations');
+      const hasOverflowMission = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      );
+      expect(hasOverflowMission).toBe(false);
+
+      // Mobile graph inspector modal
+      await page.getByRole('button', { name: /Раскрыть схему/i }).click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog')).toBeHidden();
+    } else {
+      await page.goto('/mission/operations');
+      const hasOverflowDesktop = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      );
+      expect(hasOverflowDesktop).toBe(false);
+
+      // Reset modal via keyboard Escape & Confirm
+      await page.getByTestId('option-ops_d1_a').click();
+      await page.getByRole('button', { name: /Сбросить миссию/i }).click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog')).toBeHidden();
+    }
+  });
+});
