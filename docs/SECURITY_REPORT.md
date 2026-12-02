@@ -18,7 +18,7 @@
 - Исходный код (`src/`), документация (`README.md`, `AI_WORKLOG.md`, `docs/*`), конфиги (`vercel.json`, `playwright.config.ts`, `vite.config.ts`) и production-артефакт (`dist/`, `index.html`)
 
 ### Паттерны сканирования
-`sk-*`, `ghp_*`, `github_pat_*`, `AIza*`, `VITE_*KEY`, `VITE_*SECRET`, `VITE_*TOKEN`, `PRIVATE KEY-----`, `Bearer *`, email-адреса, внутренние/приватные URL клиентов.
+OpenAI/GitHub/Google API key prefixes, `VITE_*` credential env prefixes, PEM private-key headers, Bearer tokens, email-адреса, внутренние/приватные URL клиентов.
 
 ### Результат сканирования
 - **Совпадений секретов / API-ключей / токенов в `src/`, `dist/`, `index.html` и истории Git:** **`0`**
