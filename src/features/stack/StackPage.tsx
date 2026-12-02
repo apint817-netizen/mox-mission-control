@@ -30,7 +30,7 @@ export function StackPage() {
               >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="type-mono-tag text-[11px] text-[var(--accent-sand)]">
-                  {item.layer}
+                  {item.category} · {item.layer}
                 </span>
                 <span className="type-mono-tag rounded-[var(--radius-xs)] bg-[var(--status-verified-tint)] px-2 py-0.5 text-[10px] text-[var(--status-verified)]">
                   ACTIVE

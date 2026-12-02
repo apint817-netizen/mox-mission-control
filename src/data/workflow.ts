@@ -27,6 +27,54 @@ export const WORKFLOW_PRINCIPLES = [
   },
 ];
 
+export interface WorkflowHighlightCase {
+  code: string;
+  title: string;
+  problem: string;
+  correction: string;
+  verification: string;
+  lesson: string;
+}
+
+export const WORKFLOW_HIGHLIGHT_CASES: WorkflowHighlightCase[] = [
+  {
+    code: 'CASE 01 · ИНСТРУМЕНТЫ',
+    title: 'AI выбрал встроенный браузер вместо авторизованного Chrome пользователя',
+    problem:
+      'На инициализации диалога с ChatGPT агент запустил внутренний браузер-субагент, не имеющий доступа к открытой сессии Саркиса.',
+    correction:
+      'Product Owner остановил вкладку и перенаправил работу в личный Chrome через Chrome DevTools MCP с изоляцией существующих чатов.',
+    verification:
+      'Проверен URL нового чата внутри проекта «Поиск работы вайбкодером» без изменения инструкций и соседних диалогов.',
+    lesson:
+      'Человек задаёт границы доступа и оперативно корректирует выбранный агентом инструмент на раннем шаге.',
+  },
+  {
+    code: 'CASE 02 · ЛОГИКА',
+    title: 'Исправление одного риска сбрасывало статус ошибки второго',
+    problem:
+      'При фиксе первого риска функция invalidateStaleRisks переводила соседние провалившиеся проверки из failed в unverified и скрывала кнопку исправления.',
+    correction:
+      'Обновлён reducer.ts: устаревшие verified-проверки сбрасываются в unverified, а неисправленные риски честно удерживают статус failed до починки.',
+    verification:
+      'Добавлен регрессионный тест Vitest и повторный E2E-прогон сценариев Our Finance и ПВЗ Расчёт.',
+    lesson:
+      'Готовность отдельной фичи нельзя принимать без регрессионной проверки её влияния на соседние состояния.',
+  },
+  {
+    code: 'CASE 03 · ДОСТУПНОСТЬ',
+    title: 'Автоаудит WCAG 2.2 выявил вложенные интерактивы и рассинхрон SVG-меток',
+    problem:
+      'Визуально схема Business X-Ray работала, но @axe-core/playwright зафиксировал nested-interactive и label-content-name-mismatch в SVG-кнопках.',
+    correction:
+      'Кнопка «Раскрыть схему» вынесена из вложенного контейнера, <rect role="button"> очищен от вложенного текста, текстовый слой переведён в aria-hidden.',
+    verification:
+      'Повторный прогон Playwright + AxeBuilder на 1440px, 390px и 320px: 0 нарушений WCAG 2.2 AA.',
+    lesson:
+      'Визуальной проверки недостаточно — доступность и контракты DOM должны проверяться автоматически.',
+  },
+];
+
 export const WORKFLOW_STAGES: WorkflowStage[] = [
   {
     id: 'wf_step_001',
@@ -92,24 +140,24 @@ export const WORKFLOW_STAGES: WorkflowStage[] = [
   },
   {
     id: 'wf_step_006_007',
-    stepCode: 'STEP 006–007',
-    title: 'Unit/E2E тестирование, WCAG-аудит, визуальный QA и ревью техлида',
-    timing: '2026-12-02 · 20:32–20:50 (~18 мин календарно)',
-    participants: 'Antigravity · ChatGPT (Tech Lead QA review) · Саркис (приёмка перед публикацией)',
+    stepCode: 'STEP 006–009',
+    title: 'Тестирование, WCAG/Lighthouse-аудит, ревью техлида и P0-доводка',
+    timing: '2026-12-02 · 20:32–21:05 (~33 мин календарно)',
+    participants: 'Antigravity · ChatGPT (Tech Lead QA review) · Саркис (ожидает приёмки PO)',
     toolsAndSkills: [
       'Vitest + @vitest/coverage-v8',
       'Playwright + @axe-core/playwright (WCAG 2.2 AA)',
-      'Skills: frontend-visualqa, design-qa',
-      'Chrome DevTools MCP (передача QA-пакета техлиду в ChatGPT)',
+      'Chrome DevTools MCP (Lighthouse audit, ревью-сессия в ChatGPT)',
+      'npm ci / npm audit + Git history secret scan',
     ],
     keyPrompt:
-      'Покрыть параметризованными тестами все 81 комбинацию сценариев и 3 песочницы, прогнать Playwright E2E на 1440px/390px/320px + axe-core, проверить скриншоты глазами, устранить баги и синхронизировать документацию.',
+      'Покрыть параметризованными тестами все 81 комбинацию сценариев и 9 инвариантов QA-002, прогнать Playwright на 320–1920 px + axe-core + Lighthouse, устранить замечания техлида и собрать пакет доказательств для независимого ревью.',
     outcome:
-      '13 unit/integration тестов (100% прохождение, покрытие src/engine: 96.44% statements / 89.73% branches), 8 desktop/mobile E2E-сценариев и 0 нарушений WCAG 2.2 AA; проверены скриншоты всех экранов и сформирован QA_REPORT.md.',
+      '14/14 unit/integration тестов (покрытие src/engine: 96.64% statements / 89.93% branches), 8/8 E2E-сценариев на 7 ширинах экрана, Lighthouse Accessibility 100 / Best Practices 100, npm audit: 0 уязвимостей, 0 секретов по всей истории Git.',
     aiErrorAndFix:
-      'Баги, выявленные автотестами и визуальной проверкой: (1) invalidateStaleRisks в reducer.ts сбрасывал статус failed у остальных неисправленных рисков в unverified, скрывая кнопку фикса; (2) @axe-core/playwright выявил nested-interactive и label-content-name-mismatch в SVG-узлах и мобильной карточке графа; (3) на /stack нечётная 7-я карточка и 4 карточки компетенций в Отчёте оставляли пустую колонку. Исправление: сохранение failed до реального фикса в reducer.ts, вынос кнопки «Раскрыть схему» и перевод <rect role="button"> в изолированный элемент с aria-hidden текстовым слоем, балансировка сеток и очистка сырых бэктиков в /stack.',
+      'Выявленные дефекты и доработки по QA и ревью техлида: (1) invalidateStaleRisks в reducer.ts сбрасывал failed у второго риска при фиксе первого; (2) @axe-core/playwright выявил nested-interactive и label-content-name-mismatch в SVG/мобильной схеме; (3) в браузере обнаружен 404 на отсутствующий favicon; (4) по ревью техлида добавлены CASE 01–03 в AI Workflow, явные теги категорий в Стек и регрессионный тест QA-002.',
     verification:
-      'Повторный полный прогон typecheck, lint, test:coverage, build, test:e2e и regex-проверки секретов в src/, dist/ и git diff.',
+      'Чистая переустановка npm ci, typecheck, lint, test:coverage, build, test:e2e, Lighthouse (desktop/mobile) и полный secret scan отслеживаемых файлов и коммитов Git.',
     tokenStats: 'Not available',
   },
 ];

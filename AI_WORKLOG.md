@@ -97,24 +97,30 @@
 
 ---
 
-## STEP 006–007 — Тестирование (Unit, Integration, E2E, WCAG), визуальный QA и ревью
-- **Дата / время (локальное):** `2026-12-02 20:32` – `2026-12-02 20:50` (UTC+3)
-- **Фактическое время этапа:** ~18 минут календарного времени
+## STEP 006–009 — Тестирование, WCAG/Lighthouse-аудит, ревью техлида и P0-доводка
+- **Дата / время (локальное):** `2026-12-02 20:32` – `2026-12-02 21:05` (UTC+3)
+- **Фактическое время этапа:** ~33 минуты календарного времени
 - **Статистика токенов:** `Not available`
 
-### Выявленные баги и исправления (через тесты и визуальный осмотр)
-1. **Логический баг каскадной инвалидации (`src/engine/reducer.ts`):** При применении исправления к одному риску `invalidateStaleRisks` переводил остальные уже провалившиеся (`failed`) риски обратно в `unverified`, из-за чего в интерфейсе исчезали кнопки устранения для второго риска. **Исправление:** `invalidateStaleRisks` теперь сохраняет статус `failed` для ещё не исправленных рисков и инвалидирует в `unverified` только `verified`-проверки.
+### Выявленные баги и исправления (через тесты, визуальный осмотр и ревью техлида)
+1. **Логический баг каскадной инвалидации (`src/engine/reducer.ts`):** При применении исправления к одному риску `invalidateStaleRisks` переводил остальные уже провалившиеся (`failed`) риски обратно в `unverified`, из-за чего в интерфейсе исчезали кнопки устранения для второго риска. **Исправление:** `invalidateStaleRisks` сохраняет статус `failed` для ещё не исправленных рисков и инвалидирует в `unverified` только `verified`-проверки.
 2. **Нарушения WCAG 2.2 AA от `@axe-core/playwright` (`LiveSystemGraph.tsx` и Release Gate):**
    - `nested-interactive`: мобильная карточка схемы была кликабельным контейнером вокруг кнопки «Раскрыть схему». **Исправление:** кнопка вынесена отдельно, превью графа оставлено с `aria-hidden="true"`.
-   - `label-content-name-mismatch` в SVG: `<rect role="button">` содержал вложенный `<text>`, и текст заголовка/состояния расходился с `aria-label`. **Исправление:** `<rect role="button">` сделан самозакрывающимся элементом, а текстовый слой рендерится рядом с `aria-hidden="true"` и `pointerEvents="none"`.
+   - `label-content-name-mismatch` в SVG: `<rect role="button">` содержал вложенный `<text>`. **Исправление:** `<rect role="button">` сделан самозакрывающимся элементом, текстовый слой рендерится с `aria-hidden="true"` и `pointerEvents="none"`.
    - `heading-order`: скорректирована иерархия `h1 -> h2 -> h3` в панелях Release Gate.
-3. **Покрытие движка Vitest:** Первый прогон показал `69.56%` statements / `57.17%` branches из-за учёта чисто типовых файлов (`types.ts`, `index.ts`) и недостатка тестов крайних веток. **Исправление:** исключены неисполняемые `.ts` реэкспорты/типы в `vitest.config.ts` и расширены unit/integration тесты для всех 3 песочниц, `selectors.ts`, `validation.ts` и `reducer.ts` → достигнуто **96.44% statements / 89.73% branches / 100% functions / 98.48% lines** (`13` тестов в `3` файлах).
-4. **Визуальная полировка после инспекции скриншотов:** В `StackPage` добавлен `md:col-span-2` на нечётную 7-ю карточку и убраны сырые бэктики; в `MissionReportPage` сетка из 4 компетенций выровнена в `2×2` вместо 3+1.
+3. **Покрытие движка Vitest:** Первый прогон показал `69.56%` statements / `57.17%` branches из-за учёта чисто типовых файлов и нехватки краевых тестов. После доработок и добавления регрессионного теста `QA-002` — **14/14 тестов (3 файла), 96.64% statements / 89.93% branches / 100% functions / 98.70% lines**.
+4. **Визуальная полировка, консоль браузера и замечания Technical Lead (`CONDITIONAL PASS -> P0 closure`):**
+   - В `StackPage` добавлены теги категорий (`Runtime`, `Development & QA`, `Infrastructure`) и `md:col-span-2` на нечётную 7-ю карточку; в `MissionReportPage` 4 компетенции выровнены в `2×2`.
+   - В `AiWorkflowPage` добавлена секция `CASE 01..03` для быстрого чтения ключевых уроков без перегруза длинным логом.
+   - Добавлен `public/favicon.svg` для устранения единственного `404` в консоли браузера при предпросмотре.
+   - При съёмке `fullPage`-скриншотов в Playwright добавлен `window.scrollTo(0, 0)` во избежание артефакта склейки sticky-шапки.
 
-### Финальная верификация этапа
-- `npm run typecheck`, `npm run lint`, `npm run test:coverage` (`13/13`), `npm run build`, `npm run test:e2e` (`8/8` desktop + mobile, `0` нарушений `axe-core`, `0` console/page errors, `0px` горизонтального скролла при `320px`).
-- Проверка отсутствия секретов в `src/`, `dist/` и `git diff`: `0` совпадений.
-- Подготовлен отчёт `docs/QA_REPORT.md`; пакет направлен на независимое ревью техлиду (ChatGPT) и Product Owner для утверждения STEP 009.
+### Финальная верификация этапа (статус публикации: `NOT DEPLOYED`)
+- `npm ci --no-audit --no-fund`: `218` пакетов установлено чисто из `package-lock.json` (`0` уязвимостей в `npm audit`).
+- `npm run typecheck`, `npm run lint`, `npm run test:coverage` (`14/14`), `npm run build`, `npm run test:e2e` (`8/8` desktop/mobile по 7 ширинам `320..1920 px`, `0` нарушений `axe-core`, `0` console/page ошибок).
+- Lighthouse (`vite preview` desktop + mobile): Accessibility **100**, Best Practices **100**, SEO **91**. (Firefox/WebKit: `NOT TESTED` — не установлены в локальном Playwright).
+- Полный secret scan по всем отслеживаемым файлам, истории коммитов Git и `dist/`: `0` совпадений.
+- Подготовлены отчёты: `docs/QA_REPORT.md`, `docs/TEST_TRACEABILITY_MATRIX.md`, `docs/BUILD_REPORT.md`, `docs/SECURITY_REPORT.md`; пакет направлен техлиду (ChatGPT) и Product Owner.
 
 ---
 

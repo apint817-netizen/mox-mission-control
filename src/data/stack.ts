@@ -1,5 +1,8 @@
+export type StackCategory = 'Runtime' | 'Development & QA' | 'Infrastructure' | 'Excluded';
+
 export interface StackItem {
   id: string;
+  category: StackCategory;
   layer: string;
   technology: string;
   status: 'used' | 'intentionally_omitted';
@@ -11,6 +14,7 @@ export interface StackItem {
 export const STACK_ITEMS: StackItem[] = [
   {
     id: 'stack_frontend',
+    category: 'Runtime',
     layer: 'Frontend UI',
     technology: 'React 19 + TypeScript (strict) + React Router',
     status: 'used',
@@ -21,6 +25,7 @@ export const STACK_ITEMS: StackItem[] = [
   },
   {
     id: 'stack_engine',
+    category: 'Runtime',
     layer: 'Бизнес-логика',
     technology: 'Изолированный детерминированный Scenario Engine (Pure TS)',
     status: 'used',
@@ -31,6 +36,7 @@ export const STACK_ITEMS: StackItem[] = [
   },
   {
     id: 'stack_styling',
+    category: 'Runtime',
     layer: 'Стили и визуальная система',
     technology: 'Tailwind CSS v4 + собственные CSS-токены + локальные WOFF2 (@fontsource Manrope & IBM Plex Mono)',
     status: 'used',
@@ -41,6 +47,7 @@ export const STACK_ITEMS: StackItem[] = [
   },
   {
     id: 'stack_graph',
+    category: 'Runtime',
     layer: 'Живая схема (Business X-Ray)',
     technology: 'Собственный адаптивный SVG-рендерер',
     status: 'used',
@@ -51,6 +58,7 @@ export const STACK_ITEMS: StackItem[] = [
   },
   {
     id: 'stack_qa',
+    category: 'Development & QA',
     layer: 'Тестирование и доступность',
     technology: 'Vitest + @vitest/coverage-v8 + Playwright + @axe-core/playwright + ESLint',
     status: 'used',
@@ -61,6 +69,7 @@ export const STACK_ITEMS: StackItem[] = [
   },
   {
     id: 'stack_ai_dev',
+    category: 'Development & QA',
     layer: 'AI, MCP и Skills в разработке',
     technology: 'ChatGPT (Technical Lead) + Antigravity / Gemini 4 Hydrogen + Browser Subagent + Chrome DevTools MCP',
     status: 'used',
@@ -71,16 +80,18 @@ export const STACK_ITEMS: StackItem[] = [
   },
   {
     id: 'stack_hosting',
-    layer: 'Репозиторий и хостинг',
-    technology: 'Git / GitHub + статический хостинг (публичная ссылка без авторизации)',
+    category: 'Infrastructure',
+    layer: 'Репозиторий, сборка и хостинг',
+    technology: 'Git / GitHub + Vite Production Build + статический хостинг (предварительно Vercel Hobby)',
     status: 'used',
-    purpose: 'Хранение изолированной истории проекта, публикация SPA с поддержкой прямых переходов и перезагрузки.',
+    purpose: 'Воспроизводимая установка (package-lock.json / npm ci), сборка dist/ и публикация SPA с rewrite на index.html без авторизации.',
     rationale:
-      'Статическая сборка открывается мгновенно, не требует регистрации от команды MOX и исключает серверные сбои.',
+      'Статическая сборка открывается мгновенно, не требует регистрации от команды MOX и исключает серверные сбои (до фактического деплоя статус: NOT DEPLOYED).',
     tradeoffs: 'Прогресс хранится локально в localStorage браузера пользователя (с безопасным fallback).',
   },
   {
     id: 'stack_backend_omitted',
+    category: 'Excluded',
     layer: 'Backend',
     technology: 'Не используется (осознанно исключён)',
     status: 'intentionally_omitted',
@@ -91,6 +102,7 @@ export const STACK_ITEMS: StackItem[] = [
   },
   {
     id: 'stack_db_omitted',
+    category: 'Excluded',
     layer: 'База данных',
     technology: 'Не используется (вместо неё версионированный localStorage)',
     status: 'intentionally_omitted',
@@ -101,6 +113,7 @@ export const STACK_ITEMS: StackItem[] = [
   },
   {
     id: 'stack_runtime_ai_omitted',
+    category: 'Excluded',
     layer: 'Runtime AI API (LLM внутри приложения)',
     technology: 'Не используется в рантайме (AI применялся в разработке)',
     status: 'intentionally_omitted',

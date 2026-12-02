@@ -112,6 +112,7 @@ test.describe('MISSION CONTROL — End-to-End & Accessibility Verification', () 
     // Run checks -> critical ops_duplicate_shift fails -> BLOCKED
     await page.getByRole('button', { name: /Проверить все сценарии/i }).click();
     await expect(page.getByText(/Статус допуска: Заблокирован/i)).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, `${prefix}_04_release_failed.png`), fullPage: true });
 
     // Apply fix -> FIX APPLIED (still requires re-check)
@@ -131,6 +132,7 @@ test.describe('MISSION CONTROL — End-to-End & Accessibility Verification', () 
     await page.getByRole('button', { name: /Завершить миссию и открыть отчёт/i }).click();
     await expect(page).toHaveURL(/\/mission\/operations\/report$/);
     await expect(page.getByText(/RELEASE READY · ГОТОВ К РЕЛИЗУ/i)).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, `${prefix}_05_report.png`), fullPage: true });
 
     // Reload persistence check
@@ -204,32 +206,43 @@ test.describe('MISSION CONTROL — End-to-End & Accessibility Verification', () 
     await page.emulateMedia({ reducedMotion: 'reduce' });
 
     if (testInfo.project.name.includes('mobile')) {
-      await page.setViewportSize({ width: 320, height: 568 });
-      await page.goto('/');
-      const hasOverflowEntry = await page.evaluate(
-        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-      );
-      expect(hasOverflowEntry).toBe(false);
+      for (const width of [320, 375, 390, 768]) {
+        await page.setViewportSize({ width, height: 844 });
+        await page.goto('/');
+        const hasOverflowEntry = await page.evaluate(
+          () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        );
+        expect(hasOverflowEntry, `Overflow on / at width=${width}`).toBe(false);
 
+        await page.goto('/mission/operations');
+        const hasOverflowMission = await page.evaluate(
+          () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        );
+        expect(hasOverflowMission, `Overflow on /mission/operations at width=${width}`).toBe(false);
+      }
+
+      await page.setViewportSize({ width: 390, height: 844 });
       await page.goto('/mission/operations');
-      const hasOverflowMission = await page.evaluate(
-        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-      );
-      expect(hasOverflowMission).toBe(false);
-
       // Mobile graph inspector modal
       await page.getByRole('button', { name: /Раскрыть схему/i }).click();
       await expect(page.getByRole('dialog')).toBeVisible();
       await page.keyboard.press('Escape');
       await expect(page.getByRole('dialog')).toBeHidden();
     } else {
-      await page.goto('/mission/operations');
-      const hasOverflowDesktop = await page.evaluate(
-        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-      );
-      expect(hasOverflowDesktop).toBe(false);
+      for (const width of [1280, 1440, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto('/mission/operations');
+        const hasOverflowDesktop = await page.evaluate(
+          () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        );
+        expect(hasOverflowDesktop, `Overflow on /mission/operations at width=${width}`).toBe(false);
+      }
 
-      // Reset modal via keyboard Escape & Confirm
+      // Keyboard Tab focusability & Reset modal via keyboard Escape
+      await page.keyboard.press('Tab');
+      const activeTag = await page.evaluate(() => document.activeElement?.tagName ?? '');
+      expect(['A', 'BUTTON', 'INPUT']).toContain(activeTag);
+
       await page.getByTestId('option-ops_d1_a').click();
       await page.getByRole('button', { name: /Сбросить миссию/i }).click();
       await expect(page.getByRole('dialog')).toBeVisible();

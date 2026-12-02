@@ -245,4 +245,63 @@ describe('Scenario Engine — 81 combinations & state invariants', () => {
     expect(validateStoredMissionState({ ...base, sandboxState: { operations: null } }, 'operations', mission)).toBeNull();
     expect(validateStoredMissionState(base, 'operations', mission)).toEqual(base);
   });
+
+  it('QA-002: cascading invalidation preserves unfixed failed B, invalidates stale verified B, and resets excluded module on re-enable', () => {
+    // 1. Two failed risks in Intelligence: fixing A keeps failed status on unfixed B
+    const intel = MISSION_BY_ID.intelligence;
+    let iState = createInitialMissionState('intelligence');
+    iState = reduceMissionState(iState, { type: 'SELECT_DECISION', phaseId: 'diagnose', optionId: 'intel_d1_c' }, intel);
+    iState = reduceMissionState(iState, { type: 'COMMIT_DECISION', phaseId: 'diagnose' }, intel);
+    iState = reduceMissionState(iState, { type: 'SELECT_DECISION', phaseId: 'design', optionId: 'intel_d2_b' }, intel);
+    iState = reduceMissionState(iState, { type: 'COMMIT_DECISION', phaseId: 'design' }, intel);
+    iState = reduceMissionState(iState, { type: 'SELECT_DECISION', phaseId: 'orchestrate', optionId: 'intel_d3_c' }, intel);
+    iState = reduceMissionState(iState, { type: 'COMMIT_DECISION', phaseId: 'orchestrate' }, intel);
+    iState = reduceMissionState(iState, { type: 'RUN_ALL_RISK_CHECKS' }, intel);
+
+    expect(iState.releaseState.risks.intel_duplicate_confirm?.status).toBe('failed');
+    expect(iState.releaseState.risks.intel_invalid_data?.status).toBe('failed');
+
+    // Fix risk A -> risk A is fix_applied (NOT verified!), unfixed risk B stays failed
+    iState = reduceMissionState(
+      iState,
+      { type: 'APPLY_REMEDIATION', riskId: 'intel_duplicate_confirm', remediation: 'fix_mechanism' },
+      intel,
+    );
+    expect(iState.releaseState.risks.intel_duplicate_confirm?.status).toBe('fix_applied');
+    expect(iState.releaseState.risks.intel_invalid_data?.status).toBe('failed');
+    let iArch = deriveArchitecture(iState, intel);
+    expect(evaluateReleaseReadiness(iState, intel, iArch)).toBe('blocked');
+
+    // Completing with blocking risks remains blocked, never release_ready
+    const blockedCompleted = reduceMissionState(iState, { type: 'COMPLETE_MISSION' }, intel);
+    iArch = deriveArchitecture(blockedCompleted, intel);
+    expect(evaluateReleaseReadiness(blockedCompleted, intel, iArch)).toBe('blocked');
+
+    // 2. Operations exclude_from_pilot -> pilot_ready; re-enabling module -> requires fresh verification
+    const ops = MISSION_BY_ID.operations;
+    let oState = createInitialMissionState('operations');
+    oState = reduceMissionState(oState, { type: 'SELECT_DECISION', phaseId: 'diagnose', optionId: 'ops_d1_c' }, ops);
+    oState = reduceMissionState(oState, { type: 'COMMIT_DECISION', phaseId: 'diagnose' }, ops);
+    oState = reduceMissionState(oState, { type: 'SELECT_DECISION', phaseId: 'design', optionId: 'ops_d2_b' }, ops);
+    oState = reduceMissionState(oState, { type: 'COMMIT_DECISION', phaseId: 'design' }, ops);
+    oState = reduceMissionState(oState, { type: 'SELECT_DECISION', phaseId: 'orchestrate', optionId: 'ops_d3_a' }, ops);
+    oState = reduceMissionState(oState, { type: 'COMMIT_DECISION', phaseId: 'orchestrate' }, ops);
+
+    // Fix ops_duplicate_shift and ops_rate_change, verify all except finance, then exclude finance
+    oState = reduceMissionState(oState, { type: 'APPLY_REMEDIATION', riskId: 'ops_duplicate_shift', remediation: 'fix_mechanism' }, ops);
+    oState = reduceMissionState(oState, { type: 'APPLY_REMEDIATION', riskId: 'ops_rate_change', remediation: 'fix_mechanism' }, ops);
+    oState = reduceMissionState(oState, { type: 'APPLY_REMEDIATION', riskId: 'ops_finance_consistency', remediation: 'exclude_from_pilot' }, ops);
+    oState = reduceMissionState(oState, { type: 'RUN_ALL_RISK_CHECKS' }, ops);
+
+    let oArch = deriveArchitecture(oState, ops);
+    expect(evaluateReleaseReadiness(oState, ops, oArch)).toBe('pilot_ready');
+
+    // Re-enable full scope (excludedModules cleared) -> stale verified risks invalidated + finance unverified again
+    oState = reduceMissionState(oState, { type: 'CHANGE_RELEASE_SCOPE', pilotMode: false }, ops);
+    oArch = deriveArchitecture(oState, ops);
+    expect(getApplicableRisks(ops, oArch).some((r) => r.id === 'ops_finance_consistency')).toBe(true);
+    expect(oState.releaseState.risks.ops_finance_consistency?.status).toBe('unverified');
+    expect(oState.releaseState.risks.ops_duplicate_shift?.status).toBe('fix_applied');
+    expect(evaluateReleaseReadiness(oState, ops, oArch)).not.toBe('release_ready');
+  });
 });

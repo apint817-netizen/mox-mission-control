@@ -2,56 +2,50 @@
 
 - **Дата проверки:** `2026-12-02`
 - **Репозиторий:** `E:\Antigravity work\mox-creative-studio-test`
-- **Версия сборки:** финальный pre-deploy кандидат после синхронизации `src/data/workflow.ts`, `AI_WORKLOG.md` и визуальной полировки
+- **Статус публикации:** `NOT DEPLOYED` (ожидает финального ревью и разрешения Product Owner)
 
 ---
 
-## 1. Статический анализ и сборка
+## 1. Статический анализ, lockfile и сборка
 | Проверка | Команда | Результат |
 | :--- | :--- | :--- |
-| TypeScript (`strict`, `noUncheckedIndexedAccess`) | `npm run typecheck` | **PASSED** (`0` ошибок) |
-| ESLint (`react-hooks`, `react-refresh`, `typescript-eslint`) | `npm run lint` | **PASSED** (`0` ошибок, `0` предупреждений) |
-| Production Bundle (Vite + локальные WOFF2) | `npm run build` | **PASSED** (без ошибок; локальные шрифты внутри `dist/`) |
+| Чистая установка по lockfile | `npm ci --no-audit --no-fund` | **PASS** (`218` пакетов, воспроизводимо) |
+| Аудит уязвимостей | `npm audit` / `npm audit --omit=dev` | **PASS** (`0 vulnerabilities`) |
+| TypeScript (`strict`, `noUncheckedIndexedAccess`) | `npm run typecheck` | **PASS** (`0` ошибок) |
+| ESLint (`react-hooks`, `react-refresh`, `typescript-eslint`) | `npm run lint` | **PASS** (`0` ошибок, `0` предупреждений) |
+| Production Bundle (Vite + локальные WOFF2 + `favicon.svg`) | `npm run build` | **PASS** (`472.13 kB` / `133.45 kB` gzip JS; `66.09 kB` / `25.68 kB` gzip CSS) |
 
 ---
 
 ## 2. Unit и Integration тестирование (`Vitest`)
 - **Команда:** `npm run test:coverage`
 - **Файлов тестов:** `3` (`tests/unit/data_integrity.test.ts`, `tests/unit/engine.test.ts`, `tests/integration/sandboxes.test.ts`)
-- **Всего тестов:** `13` (все пройдены)
+- **Всего тестов:** `14 / 14 PASSED`
 - **Покрытие изолированного слоя `src/engine` (исключая чисто типовые `types.ts` и `index.ts`):**
-  - Statements: **>= 96%** (порог >= 90%)
-  - Branches: **>= 89%** (порог >= 85%)
+  - Statements: **96.64%** (порог >= 90%)
+  - Branches: **89.93%** (порог >= 85%)
   - Functions: **100%**
-  - Lines: **>= 98%**
-- **Комбинаторная проверка:** автоматизированно прогнаны все **81 комбинация** (`3 миссии × 27 комбинаций` шагов `Diagnose / Design / Orchestrate`), подтверждено отсутствие падений, наличие `applicableRisks`, валидность `graph.nodes/edges` и корректность каскадной инвалидации при изменении ранних решений.
+  - Lines: **98.70%**
+- **Комбинаторная проверка и `QA-002`:**
+  - Прогнаны все **81 комбинация** (`3 миссии × 27 комбинаций`).
+  - Отдельным регрессионным тестом подтверждены: сохранение `failed` у неисправленного риска B при фиксе A, статус `fix_applied !== verified`, исключение и возврат модуля в `Release Gate` с обязательной повторной проверкой, невозможность `release_ready` при блокирующем риске и корректный `pilot_ready`.
 
 ---
 
-## 3. E2E, адаптивность и доступность (`Playwright + @axe-core/playwright`)
-- **Команда:** `npm run test:e2e` (против `vite preview --host 127.0.0.1 --port 4173`)
-- **Тестов:** `8 / 8 PASSED`
-- **Проверенные матрицы и сценарии:**
-  - `chromium-desktop` (`1440×900`): Entry -> Operations (ошибка дубля смены -> исправление уникальным ключом -> повторная проверка -> 7-блочный Mission Report), Scale (`Дым Лояльность` + проверка границ доступа), Intelligence (`Our Finance` + цикл «подготовка -> отмена без записи -> подтверждение 1 записи -> блокировка повторного подтверждения»), а также разделы `/workflow`, `/stack`, `/cases` и Zero-Fake-заглушка незавершённого отчёта.
-  - `chromium-mobile` (`390×844` и `320×568`): проверка отсутствия горизонтального переполнения (`scrollWidth <= innerWidth`), мобильное меню (открытие / закрытие по `Escape`), модальный инспектор SVG-графа (открытие / закрытие по `Escape`), режим `reducedMotion: 'reduce'`.
-  - **Доступность (WCAG 2.2 AA через AxeBuilder):** `0` нарушений на проверенных маршрутах.
-  - **Runtime-ошибки:** `0` `console.error`, `0` `pageerror`.
+## 3. E2E, адаптивность, доступность и Lighthouse
+- **E2E (`npm run test:e2e`, `vite preview` `127.0.0.1:4173`):** `8 / 8 PASSED`
+  - Ширины без горизонтального переполнения (`scrollWidth <= clientWidth`): `320, 375, 390, 768, 1280, 1440, 1920 px`.
+  - Клавиатура (`Tab`-фокус, `Escape` на модалках), `prefers-reduced-motion: reduce`, сохранение прогресса после reload, fallback битого `localStorage`, заглушка незавершённого отчёта.
+  - `@axe-core/playwright`: `0` нарушений WCAG 2.2 AA (дополнительно проверена ручная клавиатурная доступность и текстовое дерево графа).
+  - Ошибки браузерной консоли / `pageerror`: `0`.
+  - **Кроссбраузерное ограничение:** в локальном Playwright установлен только Chromium; Firefox и WebKit имеют статус **NOT TESTED**.
+- **Lighthouse (`chrome-devtools` на `http://127.0.0.1:4173/`, `navigation` mode, desktop + mobile):**
+  - Accessibility: **100** (desktop & mobile)
+  - Best Practices: **100** (desktop & mobile)
+  - SEO: **91** (desktop & mobile; `robots.txt` отсутствует на локальном предпросмотре)
 
 ---
 
-## 4. Визуальный QA (осмотр скриншотов)
-Проверены полноразмерные скриншоты (`1440px` desktop и `390px` mobile) ключевых состояний:
-- Entry (`/`), Mission Diagnose, Mission Orchestrate, Mission Release Gate (Failed + Remediated), Mission Report, `/workflow`, `/stack`, `/cases`.
-- Исправлены визуальные дисбалансы: выровнена 7-я карточка в `/stack` (`md:col-span-2`), убраны сырые символы markdown, 4 карточки компетенций в `MissionReportPage` переведены в симметричную сетку `2×2`.
-
----
-
-## 5. Безопасность и соответствие Zero-Fake
-- **Поиск секретов / токенов / ключей:** Regex-сканирование по `src/`, `dist/`, `index.html` и diff репозитория — **0 совпадений** (`VITE_`, `API_KEY`, `SECRET`, `sk-`, `ghp_` и т.п. отсутствуют).
-- **Zero-Fake проверка фактов:**
-  - `ПВЗ Расчёт`: подтверждено `https://pvzraschet.ru`, в эксплуатации с мая 2026 года.
-  - `Дым Лояльность`: подтверждённый масштаб `9 торговых точек`, `17 продавцов`, управляющий; отдельные интерфейсы ролей.
-  - `Our Finance`: цикл на Gemini (`подготовка -> отмена -> 1 запись -> блок повтора`) явно промаркирован как `local test environment`.
-  - `Hotel Control Center`: честно показан со статусом `not_verified` только в `/cases`, не смешан с подтверждёнными метриками.
-  - Все тестовые инциденты в `Release Gate` помечены как `SIMULATED` (демо-моделирование).
-  - Статистика токенов честно зафиксирована как `Not available`.
+## 4. Визуальный QA и безопасность
+- Осмотрены десктопные (`1440px`) и мобильные (`390px`) полноразмерные скриншоты после доработок: Entry, Diagnose, Orchestrate, Release Gate (Failed + Remediated), Report (`2×2` компетенций), Workflow (`Case 01–03`), Stack (теги `Runtime / Development & QA / Infrastructure` + нечётная карточка на 2 колонки), Cases.
+- Подробные материалы вынесены в [TEST_TRACEABILITY_MATRIX.md](./TEST_TRACEABILITY_MATRIX.md), [BUILD_REPORT.md](./BUILD_REPORT.md) и [SECURITY_REPORT.md](./SECURITY_REPORT.md).
