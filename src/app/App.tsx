@@ -11,7 +11,7 @@ import { CasesPage } from '../features/cases/CasesPage';
 export function App() {
   return (
     <MissionProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <PageShell>
           <Routes>
             <Route path="/" element={<EntryPage />} />

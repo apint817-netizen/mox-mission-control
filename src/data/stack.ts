@@ -82,11 +82,11 @@ export const STACK_ITEMS: StackItem[] = [
     id: 'stack_hosting',
     category: 'Infrastructure',
     layer: 'Репозиторий, сборка и хостинг',
-    technology: 'Git / GitHub + Vite Production Build + статический хостинг (предварительно Vercel Hobby)',
+    technology: 'Git / GitHub + Vite Production Build + GitHub Pages (Actions CI/CD)',
     status: 'used',
-    purpose: 'Воспроизводимая установка (package-lock.json / npm ci), сборка dist/ и публикация SPA с rewrite на index.html без авторизации.',
+    purpose: 'Воспроизводимая установка (package-lock.json / npm ci), сборка dist/ и публикация статического SPA на GitHub Pages без авторизации.',
     rationale:
-      'Статическая сборка открывается мгновенно, не требует регистрации от команды MOX и исключает серверные сбои (до фактического деплоя статус: NOT DEPLOYED).',
+      'Публикация идёт напрямую из репозитория через GitHub Actions: на каждый известный маршрут копируется entry HTML, поэтому прямые переходы и обновление страницы возвращают HTTP 200 без внешнего сервера.',
     tradeoffs: 'Прогресс хранится локально в localStorage браузера пользователя (с безопасным fallback).',
   },
   {

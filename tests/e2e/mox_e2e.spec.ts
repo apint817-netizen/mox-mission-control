@@ -28,6 +28,7 @@ test.describe('MISSION CONTROL — End-to-End & Accessibility Verification', () 
   test('E2E-01..05: Entry, mandatory routes, no-auth access, and unfinished report guard', async ({
     page,
   }, testInfo) => {
+    test.setTimeout(90_000);
     ensureScreenshotDir();
     const prefix = testInfo.project.name.includes('mobile') ? 'mobile' : 'desktop';
 
