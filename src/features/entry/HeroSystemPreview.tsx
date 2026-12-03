@@ -91,7 +91,7 @@ export function HeroSystemPreview() {
   const nodeById = Object.fromEntries(activeMode.nodes.map((n) => [n.id, n]));
 
   return (
-    <SpotlightSurface className="rounded-[var(--radius-md)]">
+    <SpotlightSurface tilt className="rounded-[var(--radius-md)]">
       <div
         className="surface-panel relative overflow-hidden bg-[var(--bg-surface)]/92 p-4 backdrop-blur-md sm:p-5"
         aria-label="Интерактивная модель подхода к созданию продуктов"

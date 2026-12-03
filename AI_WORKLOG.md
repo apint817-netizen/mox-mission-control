@@ -154,8 +154,29 @@
 - Совместно с ChatGPT утверждена директива `STEP 010.2`: усилить визуальный уровень Creative Studio без изменения защищённого ядра (`src/engine/**`), без неона, без тяжёлых JS-анимаций и без нарушения `CLS 0.00` и контраста.
 
 ### Реализованные изменения `STEP 010.2`
-- **Тематические архитектурные фоны (`src/assets/hero-backdrop-light.jpg`, `hero-backdrop-dark.jpg`, `ThemeBackdrop.tsx`):** Два сгенерированных студийных рендера без текста и шума (алебастр/шампань для `Studio Light` и матовый сланец/бронза для `Graphite Dark`), уложенных за градиентным скримом (`--backdrop-hero-scrim`, `--backdrop-band-scrim`) в Hero и верхнем баннере `/cases`.
-- **Editorial Marquee (`EditorialMarquee.tsx`):** Бегущая строка подтверждённых фактов (`ПВЗ Расчёт с мая 2026`, `9 точек · 17 продавцов`, `Our Finance · confirm-before-write · 0 дублей`, `Pure TS · 81 сценарий`) с паузой по hover/focus, отдельной доступной кнопкой `Пауза / Пуск` и статичным переносом при `prefers-reduced-motion: reduce`.
+- **Тематические архитектурные фоны (`src/assets/hero-backdrop-light.webp`, `hero-backdrop-dark.webp`, `ThemeBackdrop.tsx`):** Два сгенерированных студийных рендера без текста (происхождение: субагент Antigravity `image-generator` / модель Imagen; алебастр/шампань для `Studio Light` и матовый сланец/бронза для `Graphite Dark`), оптимизированные из JPG в WebP (`17.59 КБ` и `23.90 КБ`), уложенные за градиентным скримом в Hero и верхнем баннере `/cases`.
+- **Editorial Marquee (`EditorialMarquee.tsx`):** Непрерывная бегущая строка подтверждённых фактов (`ПВЗ Расчёт · в работе с мая 2026`, `Дым Лояльность · 9 точек · 17 продавцов`, `Our Finance · локальный тест confirm-before-write · без дублей`, `Pure TypeScript Core · 81 сценарий`) с кнопкой доступности `Пауза / Пуск` и статичным переносом при `prefers-reduced-motion: reduce`.
+
+---
+
+## STEP 010.3 — Непрерывная бегущая строка, кинетический Hero, WebP и системные микросхемы кейсов
+- **Дата / время (локальное):** `2026-12-03` (~15 мин)
+- **Статистика токенов:** `Not available`
+
+### Фидбек Product Owner и закрытие замечаний Technical Lead
+- **Фидбек Саркиса:** Указал, что бегущая строка останавливалась (при наведении/фокусе), и попросил добавить ещё сильных современных студийных приёмов без шума.
+- **Реализованные приёмы и исправления (`STEP 010.3`):**
+  1. Убрана пауза marquee по `:hover` и `:focus-within`, скорость увеличена до `24s linear infinite` — лента течёт непрерывно (кнопка доступности `Пауза / Пуск` и `prefers-reduced-motion` сохранены); формулировка Our Finance уточнена с пометкой `локальный тест`.
+  2. Оба архитектурных фона переведены в **WebP** (`17.59 КБ` и `23.90 КБ` вместо `593 КБ` и `499 КБ`), что снизило холодный LCP с `354 ms` до **`294 ms`**.
+  3. **Кинетическая типографика Hero + счётчики (`AnimatedCounter.tsx`):** Каскадный line-mask подъём заголовка и живой count-up подтверждённых метрик (`81`, `9`, `17`, `4`) без сдвига макета (`CLS 0.00`).
+  4. **Кастомные геометрические SVG-микросхемы кейсов (`CaseMicroDiagram.tsx`):** Символические архитектурные схемы для `ПВЗ Расчёт`, `Дым Лояльность`, `Our Finance`, `Hotel Control Center` и `AI Mission Control` внутри `QuickInspectDrawer` и двухколоночного `/cases`.
+  5. **Тактильная поверхность:** Тонкая SVG-фактура зерна (`opacity: 0.024`) на холсте и деликатный `1.5°` hover-tilt только на `HeroSystemPreview` (desktop `pointer: fine`, отключено при `reduced-motion`).
+
+### Верификация `STEP 010.3`
+- `git diff --name-only cfff3ec -- src/engine`: `0` правок в защищённом ядре; `14/14` Vitest PASS.
+- `npm run typecheck`, `npm run lint`, `npm run build` — **PASS**.
+- `npm run test:e2e`: `8/8 PASSED` (проверено сохранение `animationPlayState === 'running'` на hover по marquee, переключатель `Пауза / Пуск`, `QuickInspectDrawer` и `0` нарушений WCAG 2.2 AA в обеих темах).
+- **Lighthouse (desktop):** Accessibility **100**, Best Practices **100**, SEO **91**; **Trace (cold):** LCP **294 ms**, INP **13 ms**, CLS **0.00**.
 - **Scroll Reveal & Pointer Spotlight (`RevealBlock.tsx`, `SpotlightSurface.tsx`, `HeroSystemPreview.tsx`):** Плавный `IntersectionObserver`-reveal (`opacity` + `transform`, `cubic-bezier(0.16, 1, 0.3, 1)`) с fallback от залипания пустых секций при статичных снимках, лёгкое свечение карточки под курсором и компактные полупрозрачные плашки в `HeroSystemPreview`.
 - **Единый всплывающий паттерн `QuickInspectDrawer.tsx`:** Доступная боковая панель быстрого разбора миссий и реальных кейсов (кнопка `Разбор` / `Быстрый разбор`, закрытие по `Escape` и клику по фону, возврат фокуса).
 

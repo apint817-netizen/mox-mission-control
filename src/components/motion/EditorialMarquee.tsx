@@ -9,7 +9,7 @@ interface MarqueeFact {
 const MARQUEE_FACTS: MarqueeFact[] = [
   { code: 'PROD', label: 'ПВЗ Расчёт · в работе с мая 2026' },
   { code: 'SCALE', label: 'Дым Лояльность · 9 точек · 17 продавцов' },
-  { code: 'AI SAFE', label: 'Our Finance · confirm-before-write · 0 дублей' },
+  { code: 'AI SAFE', label: 'Our Finance · локальный тест confirm-before-write · без дублей' },
   { code: 'ENGINE', label: 'Pure TypeScript Core · 81 сценарий' },
   { code: 'GATE', label: 'Release Gate · отчёт только по реальным действиям' },
   { code: 'ZERO-FAKE', label: 'Hotel Control Center · честный статус в миграции' },
@@ -62,7 +62,7 @@ export function EditorialMarquee() {
           type="button"
           onClick={() => setPaused((prev) => !prev)}
           aria-pressed={paused}
-          className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border-interactive)] bg-[var(--bg-canvas)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-sand)] hover:text-[var(--accent-sand)]"
+          className="inline-flex min-h-[32px] shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-transparent px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-sand)] hover:text-[var(--text-primary)]"
         >
           {paused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}
           <span className="type-mono-tag sr-only text-[10px] sm:not-sr-only sm:inline">

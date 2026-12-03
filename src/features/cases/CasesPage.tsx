@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ExternalLink, Eye } from 'lucide-react';
 import { EVIDENCE_REGISTER } from '../../data/evidence';
 import { INSPECT_PROFILES } from '../../data/inspectProfiles';
+import { CaseMicroDiagram } from '../../components/motion/CaseMicroDiagram';
 import { QuickInspectDrawer } from '../../components/motion/QuickInspectDrawer';
 import { RevealBlock } from '../../components/motion/RevealBlock';
 import { SpotlightSurface } from '../../components/motion/SpotlightSurface';
@@ -92,12 +93,19 @@ export function CasesPage() {
                       </div>
                     </div>
 
-                    <p className="mt-3 text-sm leading-relaxed text-[var(--text-primary)]">
-                      {record.claim}
-                    </p>
-                    <p className="mt-2 text-xs text-[var(--text-muted)]">
-                      Источник проверки: {record.sourceDescription}
-                    </p>
+                    <div className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-center">
+                      <div className="lg:col-span-7">
+                        <p className="text-sm leading-relaxed text-[var(--text-primary)]">
+                          {record.claim}
+                        </p>
+                        <p className="mt-2.5 text-xs text-[var(--text-muted)]">
+                          Источник проверки: {record.sourceDescription}
+                        </p>
+                      </div>
+                      <div className="lg:col-span-5">
+                        <CaseMicroDiagram profileId={record.id} compact />
+                      </div>
+                    </div>
                   </article>
                 </SpotlightSurface>
               </RevealBlock>

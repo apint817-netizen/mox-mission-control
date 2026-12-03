@@ -1,5 +1,5 @@
-import lightBackdrop from '../../assets/hero-backdrop-light.jpg';
-import darkBackdrop from '../../assets/hero-backdrop-dark.jpg';
+import lightBackdrop from '../../assets/hero-backdrop-light.webp';
+import darkBackdrop from '../../assets/hero-backdrop-dark.webp';
 
 interface ThemeBackdropProps {
   variant?: 'hero' | 'band';

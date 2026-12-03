@@ -2,6 +2,7 @@ import { useEffect, useId, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ExternalLink, X } from 'lucide-react';
 import type { InspectProfile, InspectVerificationStatus } from '../../data/inspectProfiles';
+import { CaseMicroDiagram } from './CaseMicroDiagram';
 
 interface QuickInspectDrawerProps {
   profile: InspectProfile | null;
@@ -95,6 +96,10 @@ export function QuickInspectDrawer({ profile, onClose }: QuickInspectDrawerProps
             <span className="type-mono-tag rounded-[var(--radius-xs)] border border-[var(--border-subtle)] px-2.5 py-0.5 text-[10px] text-[var(--text-muted)]">
               {profile.environmentLabel}
             </span>
+          </div>
+
+          <div className="mt-4">
+            <CaseMicroDiagram profileId={profile.id} />
           </div>
 
           <dl className="mt-6 space-y-5 text-sm leading-relaxed">

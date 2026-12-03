@@ -36,6 +36,18 @@
     background-size: 64px 64px;
   }
 
+  /* Tactile matte studio paper / basalt grain (zero GPU bloat, zero layout impact) */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.024;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+  }
+
   h1,
   h2,
   h3,
@@ -195,23 +207,53 @@
   transform: translate3d(0, 0, 0);
 }
 
-/* Editorial infinite marquee */
+/* Editorial continuous infinite marquee (never stops on hover or focus) */
 .editorial-marquee-viewport {
-  mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
 }
 
 .editorial-marquee-track {
   display: flex;
   width: max-content;
   will-change: transform;
-  animation: marqueeScroll 38s linear infinite;
+  animation: marqueeScroll 24s linear infinite;
 }
 
-.editorial-marquee-root:hover .editorial-marquee-track,
-.editorial-marquee-root:focus-within .editorial-marquee-track,
 .editorial-marquee-root[data-paused='true'] .editorial-marquee-track {
   animation-play-state: paused;
+}
+
+/* Kinetic Hero typographic line reveal */
+@keyframes heroLineUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 105%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+
+.hero-line-reveal {
+  display: inline-block;
+  animation: heroLineUp 560ms var(--ease-cinematic) var(--line-delay, 0ms) both;
+}
+
+/* Ultra-subtle desktop tilt surface (1.5deg max, fine pointers only) */
+@media (hover: hover) and (pointer: fine) {
+  .hero-tilt-surface {
+    transform: perspective(1200px) rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg));
+    transition: transform 260ms var(--ease-cinematic);
+    will-change: transform;
+  }
 }
 
 /* Subtle pointer spotlight edge/surface highlight */
@@ -252,8 +294,14 @@
     scroll-behavior: auto !important;
   }
 
-  .reveal-block {
+  .reveal-block,
+  .hero-line-reveal {
     opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .hero-tilt-surface {
     transform: none !important;
   }
 

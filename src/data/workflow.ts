@@ -200,4 +200,23 @@ export const WORKFLOW_STAGES: WorkflowStage[] = [
       'Полный прогон typecheck, lint, Vitest (14/14), Vite build, Playwright + @axe-core/playwright в Studio Light и Graphite Dark и Lighthouse/Trace аудит.',
     tokenStats: 'Not available',
   },
+  {
+    id: 'wf_step_010_03',
+    stepCode: 'STEP 010.3',
+    title: 'Непрерывная бегущая строка, WebP-фоны, кинетический Hero и SVG-микросхемы',
+    timing: '2026-12-03 · ~15 мин',
+    participants: 'Саркис (Product Owner) · ChatGPT (Art Direction) · Antigravity',
+    toolsAndSkills: [
+      'Subagents: image-generator (происхождение фонов hero-backdrop-light/dark), сжатие в WebP через Pillow',
+      'Skills: motion-design, frontend-design, ui-visual-composition',
+      'Chrome DevTools MCP (холодный trace LCP/INP/CLS + Lighthouse)',
+    ],
+    keyPrompt:
+      'По фидбеку Саркиса сделать бегущую строку бесконечной без остановки на наведении, перевести фоновые рендеры в WebP и добавить ещё выразительных студийных приёмов (каскадная типографика, счётчики фактов, кастомные SVG-микросхемы кейсов и тактильная фактура).',
+    outcome:
+      'Убрана пауза marquee на hover/focus; фоны уменьшены в 20–30 раз (17.59 КБ / 23.90 КБ WebP); добавлены AnimatedCounter (81/9/17/4), CaseMicroDiagram в Drawer и /cases, матовое зерно холста и лёгкий 1.5° tilt на HeroSystemPreview.',
+    verification:
+      'typecheck (0), lint (0), Vitest 14/14, Playwright 8/8 (включая проверку animationPlayState === running на hover по marquee и 0 нарушений WCAG 2.2 AA в обеих темах), cold LCP 294 ms, INP 13 ms, CLS 0.00.',
+    tokenStats: 'Not available',
+  },
 ];

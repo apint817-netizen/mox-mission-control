@@ -39,6 +39,12 @@ test.describe('MISSION CONTROL — End-to-End & Accessibility Verification', () 
     await expect(page.getByText(/Ловим дубли, отмену с записью/i)).toBeVisible();
 
     const marqueeToggle = page.getByRole('button', { name: /движения строки фактов/i });
+    await page.locator('.editorial-marquee-root').hover();
+    const playStateOnHover = await page
+      .locator('.editorial-marquee-track')
+      .evaluate((el) => window.getComputedStyle(el).animationPlayState);
+    expect(playStateOnHover).toBe('running');
+
     await marqueeToggle.click();
     await expect(marqueeToggle).toHaveAttribute('aria-pressed', 'true');
     await marqueeToggle.click();

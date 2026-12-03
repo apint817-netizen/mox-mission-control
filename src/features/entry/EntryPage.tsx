@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, Eye, Layers, ShieldCheck, Workflow } from 'lucide-react';
 import { MISSIONS } from '../../data/missions';
 import { INSPECT_PROFILES } from '../../data/inspectProfiles';
 import { useMissionContext } from '../../app/useMissionContext';
+import { AnimatedCounter } from '../../components/motion/AnimatedCounter';
 import { EditorialMarquee } from '../../components/motion/EditorialMarquee';
 import { QuickInspectDrawer } from '../../components/motion/QuickInspectDrawer';
 import { RevealBlock } from '../../components/motion/RevealBlock';
@@ -27,9 +28,17 @@ export function EntryPage() {
             INTERACTIVE EXPERIENCE · AI-FIRST PRODUCT DESIGN
           </p>
           <h1 className="type-hero text-[var(--text-primary)]">
-            Каждое решение
-            <br />
-            <span className="text-[var(--accent-sand)]">меняет систему.</span>
+            <span className="hero-line-mask">
+              <span className="hero-line-reveal">Каждое решение</span>
+            </span>
+            <span className="hero-line-mask">
+              <span
+                className="hero-line-reveal text-[var(--accent-sand)]"
+                style={{ '--line-delay': '90ms' } as CSSProperties}
+              >
+                меняет систему.
+              </span>
+            </span>
           </h1>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
             Исследуйте мой подход к созданию цифровых продуктов с помощью AI на трёх реальных бизнес-задачах.
@@ -47,6 +56,33 @@ export function EntryPage() {
               3–5 МИН · ZERO-FAKE · БЕЗ ВХОДА
             </span>
           </div>
+
+          <dl className="mt-7 grid grid-cols-2 gap-3 border-t border-[var(--border-subtle)] pt-5 sm:grid-cols-4">
+            <div>
+              <dt className="type-mono-tag text-[10px] text-[var(--text-muted)]">СЦЕНАРИЕВ</dt>
+              <dd className="mt-0.5 text-xl font-bold text-[var(--text-primary)]">
+                <AnimatedCounter target={81} />
+              </dd>
+            </div>
+            <div>
+              <dt className="type-mono-tag text-[10px] text-[var(--text-muted)]">ТОЧЕК СЕТИ</dt>
+              <dd className="mt-0.5 text-xl font-bold text-[var(--text-primary)]">
+                <AnimatedCounter target={9} />
+              </dd>
+            </div>
+            <div>
+              <dt className="type-mono-tag text-[10px] text-[var(--text-muted)]">ПРОДАВЦОВ</dt>
+              <dd className="mt-0.5 text-xl font-bold text-[var(--text-primary)]">
+                <AnimatedCounter target={17} />
+              </dd>
+            </div>
+            <div>
+              <dt className="type-mono-tag text-[10px] text-[var(--text-muted)]">СТАДИИ ЦИКЛА</dt>
+              <dd className="mt-0.5 text-xl font-bold text-[var(--text-primary)]">
+                <AnimatedCounter target={4} />
+              </dd>
+            </div>
+          </dl>
         </div>
 
           <div className="lg:col-span-6">
