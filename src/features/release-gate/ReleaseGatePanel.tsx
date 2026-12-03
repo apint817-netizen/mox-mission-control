@@ -83,16 +83,27 @@ export function ReleaseGatePanel({
   return (
     <div className="flex flex-col gap-5 t-scene-enter">
       {/* Header & Readiness Banner */}
-      <div className={`rounded-[var(--radius-md)] border p-4 ${banner.toneClass}`}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className={`rounded-[var(--radius-md)] border p-5 ${banner.toneClass}`}>
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-sm font-bold">{banner.title}</p>
-            <p className="mt-1 text-xs opacity-90">{banner.subtitle}</p>
+            <p className="type-mono-tag text-[11px] font-semibold">
+              04 / RELEASE GATE · {banner.title}
+            </p>
+            <p className="mt-1 text-lg font-bold tracking-tight text-[var(--text-primary)]">
+              {readiness === 'blocked'
+                ? 'Релиз заблокирован.'
+                : readiness === 'release_ready'
+                  ? 'Готов к релизу.'
+                  : readiness === 'pilot_ready'
+                    ? 'Допущен ограниченный пилот.'
+                    : 'Проверки ещё не запускались.'}
+            </p>
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">{banner.subtitle}</p>
           </div>
           <button
             type="button"
             onClick={() => dispatch({ type: 'RUN_ALL_RISK_CHECKS' })}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-sm)] border border-current bg-[var(--bg-canvas)] px-4 py-2 text-xs font-semibold transition-colors hover:brightness-110"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-sm)] border border-current bg-[var(--bg-surface)] px-4 py-2 text-xs font-semibold transition-colors hover:brightness-95"
           >
             <Play size={14} aria-hidden="true" />
             <span>Проверить все сценарии ({applicableRisks.length})</span>
@@ -191,7 +202,7 @@ export function ReleaseGatePanel({
                 <button
                   type="button"
                   onClick={() => dispatch({ type: 'RUN_RISK_CHECK', riskId: risk.id })}
-                  className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--accent-sand)] bg-[var(--accent-sand-tint)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-sand)] hover:bg-[var(--accent-sand)] hover:text-[#141615]"
+                  className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--accent-sand)] bg-[var(--accent-sand-tint)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-sand)] hover:bg-[var(--accent-sand)] hover:text-[var(--accent-cta-text)]"
                 >
                   <Play size={13} aria-hidden="true" />
                   <span>
@@ -306,7 +317,7 @@ export function ReleaseGatePanel({
         <button
           type="button"
           onClick={onCompleteAndOpenReport}
-          className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--accent-sand)] bg-[var(--accent-sand)] px-5 py-2.5 text-sm font-bold text-[#141615] transition-colors hover:bg-[var(--accent-sand-strong)]"
+          className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--accent-sand)] bg-[var(--accent-sand)] px-5 py-2.5 text-sm font-bold text-[var(--accent-cta-text)] transition-colors hover:bg-[var(--accent-sand-strong)]"
         >
           <span>Завершить миссию и открыть отчёт</span>
           <ArrowRight size={16} aria-hidden="true" />

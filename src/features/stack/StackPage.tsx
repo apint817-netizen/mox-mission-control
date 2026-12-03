@@ -9,48 +9,52 @@ export function StackPage() {
       <section className="border-b border-[var(--border-subtle)] pb-8">
         <p className="type-mono-tag text-[var(--accent-sand)]">ОБЯЗАТЕЛЬНЫЙ РАЗДЕЛ · СТЕК И АРХИТЕКТУРА</p>
         <h1 className="type-mission-title mt-2">Технологический выбор и его границы</h1>
-        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[var(--text-secondary)]">
-          Архитектура выбрана точно под масштаб интерактивного симулятора: строгий TypeScript-движок без лишних серверных зависимостей, локальная типографика и автоматическое покрытие тестами.
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
+          Осознанная клиентская архитектура под масштаб симулятора: детерминированный TypeScript-движок, локальные шрифты и воспроизводимые автотесты.
         </p>
       </section>
 
-      {/* Used Layers */}
+      {/* Used Layers — Editorial hairline list instead of repetitive boxes */}
       <section aria-labelledby="used-stack-heading" className="mt-8">
         <h2 id="used-stack-heading" className="type-mono-tag mb-4 text-[var(--accent-sand)]">
           ИСПОЛЬЗУЕМЫЕ СЛОИ ({usedItems.length})
         </h2>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {usedItems.map((item, index) => {
-            const isTrailingOdd =
-              usedItems.length % 2 === 1 && index === usedItems.length - 1;
-            return (
-              <article
-                key={item.id}
-                className={`surface-panel p-5 ${isTrailingOdd ? 'md:col-span-2' : ''}`}
-              >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="type-mono-tag text-[11px] text-[var(--accent-sand)]">
-                  {item.category} · {item.layer}
-                </span>
-                <span className="type-mono-tag rounded-[var(--radius-xs)] bg-[var(--status-verified-tint)] px-2 py-0.5 text-[10px] text-[var(--status-verified)]">
-                  ACTIVE
-                </span>
+        <div className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
+          {usedItems.map((item, index) => (
+            <article
+              key={item.id}
+              className="grid grid-cols-1 gap-4 py-5 lg:grid-cols-12 lg:items-start"
+            >
+              <div className="lg:col-span-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="type-mono-tag text-xs text-[var(--accent-sand)]">
+                    0{index + 1}
+                  </span>
+                  <span className="type-mono-tag text-[11px] text-[var(--text-muted)]">
+                    {item.category} · {item.layer}
+                  </span>
+                </div>
+                <h3 className="mt-1 text-base font-bold text-[var(--text-primary)]">
+                  {item.technology}
+                </h3>
               </div>
-              <h3 className="mt-1.5 text-base font-bold text-[var(--text-primary)]">
-                {item.technology}
-              </h3>
-              <p className="mt-2 text-xs leading-relaxed text-[var(--text-primary)]">
-                <strong>Назначение:</strong> {item.purpose}
-              </p>
-              <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-                <strong>Почему выбрано:</strong> {item.rationale}
-              </p>
-              <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
-                <strong>Компромисс:</strong> {item.tradeoffs}
-              </p>
-              </article>
-            );
-          })}
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-8">
+                <p className="text-xs leading-relaxed text-[var(--text-primary)]">
+                  <strong className="block text-[11px] uppercase tracking-wide text-[var(--text-muted)]">
+                    Зачем выбрано
+                  </strong>
+                  <span className="mt-1 block text-[var(--text-secondary)]">{item.rationale}</span>
+                </p>
+                <p className="text-xs leading-relaxed text-[var(--text-muted)]">
+                  <strong className="block text-[11px] uppercase tracking-wide text-[var(--text-muted)]">
+                    Ограничение / компромисс
+                  </strong>
+                  <span className="mt-1 block">{item.tradeoffs}</span>
+                </p>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 

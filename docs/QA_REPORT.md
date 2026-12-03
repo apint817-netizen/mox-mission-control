@@ -50,6 +50,8 @@
 
 ---
 
-## 4. Визуальный QA и безопасность
-- Осмотрены десктопные (`1440px`) и мобильные (`390px`) полноразмерные скриншоты после доработок: Entry, Diagnose, Orchestrate, Release Gate (Failed + Remediated), Report (`2×2` компетенций), Workflow (`Case 01–03`), Stack (теги `Runtime / Development & QA / Infrastructure` + нечётная карточка на 2 колонки), Cases.
+## 4. Визуальный QA, Creative Studio v2 (`STEP 010.1`) и безопасность
+- После обратной связи Product Owner устранено наложение связей в `LiveSystemGraph.tsx` (переход с 3 на 4 колонки и перенос подписей в 2 строки).
+- Реализован `STEP 010.1`: **Living Hero**, двойная тема **Studio Light** (default `#F5F1E8` / `#90452F`) × **Graphite Dark** (`#141615` / `#C8B58D`) с контрастным токеном `--accent-cta-text` и редакционный список в `StackPage`.
+- Осмотрены десктопные (`1440px`, обе темы) и мобильные (`390px`) полноразмерные скриншоты; `@axe-core/playwright` подтвердил `0` нарушений WCAG 2.2 AA в **обеих темах**, `8/8` E2E-тестов пройдены.
 - Подробные материалы вынесены в [TEST_TRACEABILITY_MATRIX.md](./TEST_TRACEABILITY_MATRIX.md), [BUILD_REPORT.md](./BUILD_REPORT.md) и [SECURITY_REPORT.md](./SECURITY_REPORT.md).

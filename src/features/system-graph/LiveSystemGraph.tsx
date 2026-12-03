@@ -19,36 +19,31 @@ const KIND_LABELS: Record<GraphNodeKind, string> = {
   risk: 'Риск',
 };
 
-const STATUS_META: Record<GraphNodeStatus, { label: string; stroke: string; fill: string; text: string }> = {
+const STATUS_META: Record<GraphNodeStatus, { label: string; stroke: string; text: string }> = {
   active: {
     label: 'Активен',
-    stroke: '#6c786b',
-    fill: '#1d211e',
-    text: '#f1ede3',
+    stroke: 'var(--border-interactive)',
+    text: 'var(--text-primary)',
   },
   unverified: {
     label: 'Ожидает проверки',
-    stroke: '#d4ae75',
-    fill: 'rgba(212, 174, 117, 0.12)',
-    text: '#d4ae75',
+    stroke: 'var(--status-warning)',
+    text: 'var(--status-warning)',
   },
   warning: {
     label: 'Требует перепроверки',
-    stroke: '#c8b58d',
-    fill: 'rgba(200, 181, 141, 0.14)',
-    text: '#c8b58d',
+    stroke: 'var(--accent-sand)',
+    text: 'var(--accent-sand)',
   },
   blocked: {
     label: 'Обнаружен дефект',
-    stroke: '#e3a096',
-    fill: 'rgba(227, 160, 150, 0.16)',
-    text: '#e3a096',
+    stroke: 'var(--status-critical)',
+    text: 'var(--status-critical)',
   },
   verified: {
     label: 'Подтверждён',
-    stroke: '#a3b99a',
-    fill: 'rgba(163, 185, 154, 0.15)',
-    text: '#a3b99a',
+    stroke: 'var(--status-verified)',
+    text: 'var(--status-verified)',
   },
 };
 
@@ -172,7 +167,7 @@ function GraphCanvas({
           markerHeight="5.5"
           orient="auto-start-reverse"
         >
-          <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#8d998b" />
+          <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--arrow-fill)" />
         </marker>
       </defs>
 
@@ -184,7 +179,8 @@ function GraphCanvas({
           y1={12}
           x2={lineX}
           y2={viewHeight - 12}
-          stroke="rgba(255,255,255,0.04)"
+          stroke="var(--border-subtle)"
+          strokeOpacity={0.5}
           strokeDasharray="2 6"
         />
       ))}
@@ -233,11 +229,12 @@ function GraphCanvas({
             fill="none"
             stroke={
               isHighlighted
-                ? '#c8b58d'
+                ? 'var(--accent-sand)'
                 : edge.kind === 'verification'
-                  ? 'rgba(200, 181, 141, 0.55)'
-                  : '#4d564c'
+                  ? 'var(--status-warning)'
+                  : 'var(--graph-edge-default)'
             }
+            strokeOpacity={isHighlighted ? 1 : edge.kind === 'verification' ? 0.65 : 0.85}
             strokeWidth={isHighlighted ? 2 : edge.kind === 'data_flow' ? 1.75 : 1.35}
             strokeDasharray={isDashed ? '4 4' : undefined}
             markerEnd={`url(#${markerId})`}
@@ -260,8 +257,8 @@ function GraphCanvas({
               width={node.width}
               height={node.height}
               rx={7}
-              fill={isSelected ? '#272c28' : '#171a18'}
-              stroke={isSelected ? '#e8d8b6' : meta.stroke}
+              fill={isSelected ? 'var(--graph-node-selected)' : 'var(--graph-node-bg)'}
+              stroke={isSelected ? 'var(--accent-sand)' : meta.stroke}
               strokeWidth={isSelected ? 2 : 1.25}
               role={compact ? undefined : 'button'}
               tabIndex={compact ? undefined : 0}
@@ -310,7 +307,7 @@ function GraphCanvas({
               pointerEvents="none"
               x={node.x + 11}
               y={line2 ? node.y + 36 : node.y + 42}
-              fill="#f1ede3"
+              fill="var(--text-primary)"
               fontSize="12"
               fontWeight="600"
               fontFamily="Manrope, sans-serif"
@@ -323,7 +320,7 @@ function GraphCanvas({
                 pointerEvents="none"
                 x={node.x + 11}
                 y={node.y + 52}
-                fill="#d6d2c7"
+                fill="var(--text-secondary)"
                 fontSize="11.5"
                 fontWeight="500"
                 fontFamily="Manrope, sans-serif"

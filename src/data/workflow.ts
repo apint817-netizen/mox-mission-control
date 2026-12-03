@@ -142,22 +142,43 @@ export const WORKFLOW_STAGES: WorkflowStage[] = [
     id: 'wf_step_006_007',
     stepCode: 'STEP 006–009',
     title: 'Тестирование, WCAG/Lighthouse-аудит, ревью техлида и P0-доводка',
-    timing: '2026-12-02 · 20:32–21:05 (~33 мин календарно)',
-    participants: 'Antigravity · ChatGPT (Tech Lead QA review) · Саркис (ожидает приёмки PO)',
+    timing: '2026-12-02 · 20:32–21:12 (~40 мин календарно)',
+    participants: 'Antigravity · ChatGPT (Tech Lead QA review) · Саркис',
     toolsAndSkills: [
       'Vitest + @vitest/coverage-v8',
       'Playwright + @axe-core/playwright (WCAG 2.2 AA)',
-      'Chrome DevTools MCP (Lighthouse audit, ревью-сессия в ChatGPT)',
+      'Chrome DevTools MCP (Lighthouse audit, performance trace, ревью-сессия в ChatGPT)',
       'npm ci / npm audit + Git history secret scan',
     ],
     keyPrompt:
       'Покрыть параметризованными тестами все 81 комбинацию сценариев и 9 инвариантов QA-002, прогнать Playwright на 320–1920 px + axe-core + Lighthouse, устранить замечания техлида и собрать пакет доказательств для независимого ревью.',
     outcome:
-      '14/14 unit/integration тестов (покрытие src/engine: 96.64% statements / 89.93% branches), 8/8 E2E-сценариев на 7 ширинах экрана, Lighthouse Accessibility 100 / Best Practices 100, npm audit: 0 уязвимостей, 0 секретов по всей истории Git.',
+      '14/14 unit/integration тестов (покрытие src/engine: 96.64% statements / 89.93% branches), 8/8 E2E-сценариев на 7 ширинах экрана, Lighthouse Accessibility 100 / Best Practices 100, cold trace LCP 193 ms / CLS 0.00, npm audit: 0 уязвимостей.',
     aiErrorAndFix:
-      'Выявленные дефекты и доработки по QA и ревью техлида: (1) invalidateStaleRisks в reducer.ts сбрасывал failed у второго риска при фиксе первого; (2) @axe-core/playwright выявил nested-interactive и label-content-name-mismatch в SVG/мобильной схеме; (3) в браузере обнаружен 404 на отсутствующий favicon; (4) по ревью техлида добавлены CASE 01–03 в AI Workflow, явные теги категорий в Стек и регрессионный тест QA-002.',
+      'Выявленные дефекты: (1) invalidateStaleRisks в reducer.ts сбрасывал failed у второго риска при фиксе первого; (2) @axe-core/playwright выявил nested-interactive и label-content-name-mismatch в SVG/мобильной схеме; (3) в браузере обнаружен 404 на отсутствующий favicon.',
     verification:
       'Чистая переустановка npm ci, typecheck, lint, test:coverage, build, test:e2e, Lighthouse (desktop/mobile) и полный secret scan отслеживаемых файлов и коммитов Git.',
+    tokenStats: 'Not available',
+  },
+  {
+    id: 'wf_step_010_01',
+    stepCode: 'STEP 010–010.1',
+    title: 'Личная приёмка PO, исправление графа и Creative Studio апгрейд',
+    timing: '2026-12-02 21:16 – 2026-12-03 13:05 (~25 мин активной работы)',
+    participants: 'Саркис (Product Owner) · ChatGPT (Art Direction) · Antigravity',
+    toolsAndSkills: [
+      'Chrome DevTools MCP (передача скриншота и обратной связи в чат техлида)',
+      'Skills: frontend-design, ui-visual-composition, transitions-dev',
+      'WEBSITE_TASTE_PROFILE.md (Dual-Theme Mastery & Editorial Rhythm)',
+    ],
+    keyPrompt:
+      'По замечанию Саркиса устранить пересечения линий и обрезку текста в схеме X-Ray (4 колонки вместо 3) и реализовать директиву STEP 010.1: Living Hero с живым переключаемым превью, двойную тему Studio Light × Graphite Dark и редакционный ритм без перегруза текстом.',
+    outcome:
+      'Схема LiveSystemGraph переведена на 4 колонки с 2-строчным переносом; добавлен Living Hero (01 Задача / 02 Система / 03 Контроль), тема Studio Light по умолчанию с переключателем на Graphite Dark в шапке и редакционный список слоёв в /stack.',
+    aiErrorAndFix:
+      'Ошибка AI в исходной визуализации: в LiveSystemGraph.tsx узлы контроля и рисков располагались в одной 3-й колонке, из-за чего связи шли назад сквозь карточки рисков, а длинные подписи обрезались в 1 строку. Саркис прислал скриншот на приёмке -> исправлено 4-колончатой маршрутизацией и 2-строчным переносом.',
+    verification:
+      'Повторный прогон Playwright + @axe-core/playwright в ОБЕИХ темах (Studio Light и Graphite Dark): 0 нарушений WCAG 2.2 AA, 8/8 E2E PASS, 14/14 Vitest PASS, ручной визуальный осмотр новых скриншотов.',
     tokenStats: 'Not available',
   },
 ];

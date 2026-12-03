@@ -31,14 +31,33 @@ test.describe('MISSION CONTROL — End-to-End & Accessibility Verification', () 
     ensureScreenshotDir();
     const prefix = testInfo.project.name.includes('mobile') ? 'mobile' : 'desktop';
 
-    // 1. Entry screen
+    // 1. Entry screen (default Studio Light) + interactive HeroSystemPreview
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: /От решения/i })).toBeVisible();
-    await expect(page.getByRole('link', { name: /Operations/i }).first().or(page.locator('a[href="/mission/operations"]'))).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Каждое решение/i })).toBeVisible();
+    await expect(page.locator('a[href="/mission/operations"]').first()).toBeVisible();
+    await page.getByRole('button', { name: /03\s*Контроль/i }).click();
+    await expect(page.getByText(/Ловим дубли, отмену с записью/i)).toBeVisible();
 
     const axeEntry = await new AxeBuilder({ page }).analyze();
     expect(axeEntry.violations).toEqual([]);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, `${prefix}_01_entry.png`), fullPage: true });
+
+    // Dual-Theme toggle & persistence check + Axe verification in Graphite Dark
+    const themeToggleId = testInfo.project.name.includes('mobile')
+      ? 'theme-toggle-mobile'
+      : 'theme-toggle';
+    await page.getByTestId(themeToggleId).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    // Allow short button color transition (150ms) to settle before Axe computed-contrast check
+    await page.waitForTimeout(200);
+    const axeEntryDark = await new AxeBuilder({ page }).analyze();
+    expect(axeEntryDark.violations).toEqual([]);
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, `${prefix}_01_entry_dark.png`), fullPage: true });
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    // Return to default Studio Light for remaining screenshots
+    await page.getByTestId(themeToggleId).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
     // 2. Mandatory routes directly accessible without passing a mission
     await page.goto('/workflow');

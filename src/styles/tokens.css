@@ -1,35 +1,43 @@
 :root {
-  /* Core Palette — Editorial Tech × Architectural Systems */
-  --bg-canvas: #141615;
-  --bg-surface: #1d211e;
-  --bg-surface-raised: #282d28;
-  --bg-overlay: rgba(14, 16, 15, 0.86);
+  /* Core Palette — Studio Light (Default: Warm Architectural Paper × Deep Graphite × Terracotta) */
+  --bg-canvas: #f5f1e8;
+  --bg-surface: #fffcf6;
+  --bg-surface-raised: #efe9dc;
+  --bg-overlay: rgba(32, 37, 31, 0.56);
 
   /* Structural & Interactive Borders */
-  --border-subtle: #323a32;
-  --border-interactive: #6c786b;
-  --border-strong: #8d998b;
+  --border-subtle: #d1c9b9;
+  --border-interactive: #72766b;
+  --border-strong: #4f554c;
+  --grid-line: rgba(32, 37, 31, 0.042);
 
-  /* Text Hierarchy (WCAG 2.2 AA verified against canvas/surfaces) */
-  --text-primary: #f1ede3;
-  --text-secondary: #c1c6bc;
-  --text-muted: #9aa397;
+  /* Text Hierarchy (WCAG 2.2 AA verified >= 4.5:1 against canvas & surfaces) */
+  --text-primary: #20251f;
+  --text-secondary: #4f554c;
+  --text-muted: #5d6459;
 
   /* Semantic & Accent Tokens */
-  --accent-sand: #c8b58d;
-  --accent-sand-strong: #dbc9a3;
-  --accent-sand-tint: rgba(200, 181, 141, 0.12);
+  --accent-sand: #90452f;
+  --accent-sand-strong: #743421;
+  --accent-sand-tint: rgba(144, 69, 47, 0.1);
+  --accent-cta-text: #fffcf6;
 
-  --status-verified: #a3b99a;
-  --status-verified-tint: rgba(163, 185, 154, 0.14);
+  --status-verified: #2a5a3d;
+  --status-verified-tint: rgba(42, 90, 61, 0.11);
 
-  --status-warning: #d4ae75;
-  --status-warning-tint: rgba(212, 174, 117, 0.14);
+  --status-warning: #7c4d14;
+  --status-warning-tint: rgba(124, 77, 20, 0.11);
 
-  --status-critical: #e3a096;
-  --status-critical-tint: rgba(227, 160, 150, 0.15);
+  --status-critical: #962f26;
+  --status-critical-tint: rgba(150, 47, 38, 0.11);
 
-  --focus-ring: #e8d8b6;
+  --focus-ring: #90452f;
+
+  /* Live System Graph Surface Tokens */
+  --graph-node-bg: #fffcf6;
+  --graph-node-selected: #f2e8dc;
+  --graph-edge-default: #8b8f84;
+  --arrow-fill: #6f746a;
 
   /* Spacing Scale */
   --space-1: 4px;
@@ -56,4 +64,46 @@
 
   /* Layout */
   --container-max: 1440px;
+}
+
+:root[data-theme='dark'] {
+  /* Core Palette — Graphite Dark (Warm Charcoal × Ivory × Sand) */
+  --bg-canvas: #141615;
+  --bg-surface: #1d211e;
+  --bg-surface-raised: #282d28;
+  --bg-overlay: rgba(14, 16, 15, 0.86);
+
+  /* Structural & Interactive Borders */
+  --border-subtle: #353d35;
+  --border-interactive: #6c786b;
+  --border-strong: #8d998b;
+  --grid-line: rgba(241, 237, 227, 0.024);
+
+  /* Text Hierarchy */
+  --text-primary: #f1ede3;
+  --text-secondary: #c1c6bc;
+  --text-muted: #9aa397;
+
+  /* Semantic & Accent Tokens */
+  --accent-sand: #c8b58d;
+  --accent-sand-strong: #dbc9a3;
+  --accent-sand-tint: rgba(200, 181, 141, 0.12);
+  --accent-cta-text: #141615;
+
+  --status-verified: #a3b99a;
+  --status-verified-tint: rgba(163, 185, 154, 0.14);
+
+  --status-warning: #d4ae75;
+  --status-warning-tint: rgba(212, 174, 117, 0.14);
+
+  --status-critical: #e3a096;
+  --status-critical-tint: rgba(227, 160, 150, 0.15);
+
+  --focus-ring: #e8d8b6;
+
+  /* Live System Graph Surface Tokens */
+  --graph-node-bg: #171a18;
+  --graph-node-selected: #272c28;
+  --graph-edge-default: #525c51;
+  --arrow-fill: #8d998b;
 }

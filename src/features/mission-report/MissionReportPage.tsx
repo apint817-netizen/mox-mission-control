@@ -50,7 +50,7 @@ export function MissionReportPage() {
           </p>
           <Link
             to="/"
-            className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--accent-sand)] bg-[var(--accent-sand)] px-4 py-2 text-sm font-bold text-[#141615]"
+            className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--accent-sand)] bg-[var(--accent-sand)] px-4 py-2 text-sm font-bold text-[var(--accent-cta-text)]"
           >
             <span>К списку миссий</span>
           </Link>
@@ -74,7 +74,7 @@ export function MissionReportPage() {
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
               to={`/mission/${missionId}`}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--accent-sand)] bg-[var(--accent-sand)] px-5 py-2.5 text-sm font-bold text-[#141615]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--accent-sand)] bg-[var(--accent-sand)] px-5 py-2.5 text-sm font-bold text-[var(--accent-cta-text)]"
             >
               <span>Продолжить миссию</span>
               <ArrowRight size={16} aria-hidden="true" />
@@ -302,7 +302,7 @@ export function MissionReportPage() {
             <div className="mt-4 flex flex-wrap gap-2">
               <Link
                 to="/workflow"
-                className="inline-flex min-h-[44px] items-center rounded-[var(--radius-sm)] border border-[var(--accent-sand)] bg-[var(--accent-sand)] px-4 py-2 text-xs font-bold text-[#141615]"
+                className="inline-flex min-h-[44px] items-center rounded-[var(--radius-sm)] border border-[var(--accent-sand)] bg-[var(--accent-sand)] px-4 py-2 text-xs font-bold text-[var(--accent-cta-text)]"
               >
                 Открыть AI Workflow
               </Link>

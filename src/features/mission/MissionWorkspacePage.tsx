@@ -71,7 +71,7 @@ export function MissionWorkspacePage() {
           </p>
           <Link
             to="/"
-            className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--accent-sand)] bg-[var(--accent-sand)] px-4 py-2.5 text-sm font-bold text-[#141615]"
+            className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--accent-sand)] bg-[var(--accent-sand)] px-4 py-2.5 text-sm font-bold text-[var(--accent-cta-text)]"
           >
             <ArrowLeft size={16} aria-hidden="true" />
             <span>Вернуться к выбору миссий</span>
@@ -255,7 +255,7 @@ export function MissionWorkspacePage() {
               </div>
 
               <div className="mt-5 space-y-3" role="radiogroup" aria-label={currentScene.title}>
-                {currentScene.options.map((option) => {
+                {currentScene.options.map((option, optIdx) => {
                   const override = option.contextualLabel?.(state.decisions);
                   const title = override?.title ?? option.title;
                   const description = override?.description ?? option.description;
@@ -283,14 +283,19 @@ export function MissionWorkspacePage() {
                       ].join(' ')}
                     >
                       <div className="flex items-start justify-between gap-3">
-                        <h3 className="text-base font-semibold text-[var(--text-primary)]">
-                          {title}
-                        </h3>
+                        <div>
+                          <span className="type-mono-tag text-[10px] text-[var(--text-muted)]">
+                            OPTION 0{optIdx + 1}
+                          </span>
+                          <h3 className="mt-0.5 text-base font-semibold text-[var(--text-primary)]">
+                            {title}
+                          </h3>
+                        </div>
                         <span
                           className={[
                             'type-mono-tag shrink-0 rounded-[var(--radius-xs)] px-2 py-0.5 text-[10px]',
                             isSelected
-                              ? 'bg-[var(--accent-sand)] text-[#141615]'
+                              ? 'bg-[var(--accent-sand)] text-[var(--accent-cta-text)]'
                               : 'border border-[var(--border-subtle)] text-[var(--text-muted)]',
                           ].join(' ')}
                         >
@@ -345,7 +350,7 @@ export function MissionWorkspacePage() {
                   className={[
                     'inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-sm)] border px-5 py-2.5 text-sm font-bold transition-colors',
                     selectedOptionId
-                      ? 'border-[var(--accent-sand)] bg-[var(--accent-sand)] text-[#141615] hover:bg-[var(--accent-sand-strong)]'
+                      ? 'border-[var(--accent-sand)] bg-[var(--accent-sand)] text-[var(--accent-cta-text)] hover:bg-[var(--accent-sand-strong)]'
                       : 'cursor-not-allowed border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] opacity-55',
                   ].join(' ')}
                 >
