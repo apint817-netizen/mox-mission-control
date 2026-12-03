@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { SpotlightSurface } from '../../components/motion/SpotlightSurface';
 
 type PreviewModeId = 'problem' | 'system' | 'control';
 
@@ -90,10 +91,11 @@ export function HeroSystemPreview() {
   const nodeById = Object.fromEntries(activeMode.nodes.map((n) => [n.id, n]));
 
   return (
-    <div
-      className="surface-panel relative overflow-hidden p-4 sm:p-5"
-      aria-label="Интерактивная модель подхода к созданию продуктов"
-    >
+    <SpotlightSurface className="rounded-[var(--radius-md)]">
+      <div
+        className="surface-panel relative overflow-hidden bg-[var(--bg-surface)]/92 p-4 backdrop-blur-md sm:p-5"
+        aria-label="Интерактивная модель подхода к созданию продуктов"
+      >
       {/* Header strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
         <div className="flex items-center gap-2">
@@ -218,10 +220,21 @@ export function HeroSystemPreview() {
         </svg>
       </div>
 
-      {/* Caption strip */}
-      <p className="mt-3 text-xs leading-relaxed text-[var(--text-secondary)]">
-        {activeMode.caption}
-      </p>
-    </div>
+      {/* Caption strip + restrained architectural glass pills */}
+      <div className="mt-3 flex flex-col gap-3 border-t border-[var(--border-subtle)] pt-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+          {activeMode.caption}
+        </p>
+        <div className="flex shrink-0 flex-wrap gap-1.5" aria-hidden="true">
+          <span className="type-mono-tag rounded-[var(--radius-xs)] border border-[var(--border-subtle)] bg-[var(--glass-chip-bg)] px-2 py-0.5 text-[10px] text-[var(--text-primary)] backdrop-blur-xs">
+            81 сценарий
+          </span>
+          <span className="type-mono-tag rounded-[var(--radius-xs)] border border-[var(--border-subtle)] bg-[var(--glass-chip-bg)] px-2 py-0.5 text-[10px] text-[var(--accent-sand)] backdrop-blur-xs">
+            Release Gate
+          </span>
+        </div>
+      </div>
+      </div>
+    </SpotlightSurface>
   );
 }

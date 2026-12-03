@@ -31,12 +31,31 @@ test.describe('MISSION CONTROL — End-to-End & Accessibility Verification', () 
     ensureScreenshotDir();
     const prefix = testInfo.project.name.includes('mobile') ? 'mobile' : 'desktop';
 
-    // 1. Entry screen (default Studio Light) + interactive HeroSystemPreview
+    // 1. Entry screen (default Studio Light) + interactive HeroSystemPreview + Marquee + QuickInspectDrawer
     await page.goto('/');
     await expect(page.getByRole('heading', { name: /Каждое решение/i })).toBeVisible();
     await expect(page.locator('a[href="/mission/operations"]').first()).toBeVisible();
     await page.getByRole('button', { name: /03\s*Контроль/i }).click();
     await expect(page.getByText(/Ловим дубли, отмену с записью/i)).toBeVisible();
+
+    const marqueeToggle = page.getByRole('button', { name: /движения строки фактов/i });
+    await marqueeToggle.click();
+    await expect(marqueeToggle).toHaveAttribute('aria-pressed', 'true');
+    await marqueeToggle.click();
+    await expect(marqueeToggle).toHaveAttribute('aria-pressed', 'false');
+
+    // Allow scroll-reveal fallback & transitions to settle before Axe & full-page capture
+    await page.waitForTimeout(950);
+
+    await page.getByRole('button', { name: /Быстрый разбор: Operations/i }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(page.getByRole('dialog')).toContainText('ПВЗ Расчёт');
+    await page.waitForTimeout(360);
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, `${prefix}_01_drawer.png`) });
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(150);
 
     const axeEntry = await new AxeBuilder({ page }).analyze();
     expect(axeEntry.violations).toEqual([]);
@@ -63,6 +82,7 @@ test.describe('MISSION CONTROL — End-to-End & Accessibility Verification', () 
     await page.goto('/workflow');
     await expect(page.getByRole('heading', { name: /Как создавалось это приложение/i })).toBeVisible();
     await expect(page.getByText(/Not available/i).first()).toBeVisible();
+    await page.waitForTimeout(1150);
     const axeWorkflow = await new AxeBuilder({ page }).analyze();
     expect(axeWorkflow.violations).toEqual([]);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, `${prefix}_06_workflow.png`), fullPage: true });
@@ -70,6 +90,7 @@ test.describe('MISSION CONTROL — End-to-End & Accessibility Verification', () 
     await page.goto('/stack');
     await expect(page.getByRole('heading', { name: /Технологический выбор/i })).toBeVisible();
     await expect(page.getByText(/ЧТО ОСОЗНАННО НЕ ИСПОЛЬЗУЕТСЯ/i)).toBeVisible();
+    await page.waitForTimeout(1150);
     const axeStack = await new AxeBuilder({ page }).analyze();
     expect(axeStack.violations).toEqual([]);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, `${prefix}_07_stack.png`), fullPage: true });
@@ -78,6 +99,7 @@ test.describe('MISSION CONTROL — End-to-End & Accessibility Verification', () 
     await expect(page.getByRole('heading', { name: /Реальные проекты/i })).toBeVisible();
     await expect(page.getByText(/Hotel Control Center/i)).toBeVisible();
     await expect(page.getByText(/NOT VERIFIED/i)).toBeVisible();
+    await page.waitForTimeout(1150);
     const axeCases = await new AxeBuilder({ page }).analyze();
     expect(axeCases.violations).toEqual([]);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, `${prefix}_08_cases.png`), fullPage: true });

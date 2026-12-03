@@ -50,8 +50,10 @@
 
 ---
 
-## 4. Визуальный QA, Creative Studio v2 (`STEP 010.1`) и безопасность
+## 4. Визуальный QA, Creative Studio (`STEP 010.1` + `STEP 010.2`) и безопасность
 - После обратной связи Product Owner устранено наложение связей в `LiveSystemGraph.tsx` (переход с 3 на 4 колонки и перенос подписей в 2 строки).
 - Реализован `STEP 010.1`: **Living Hero**, двойная тема **Studio Light** (default `#F5F1E8` / `#90452F`) × **Graphite Dark** (`#141615` / `#C8B58D`) с контрастным токеном `--accent-cta-text` и редакционный список в `StackPage`.
-- Осмотрены десктопные (`1440px`, обе темы) и мобильные (`390px`) полноразмерные скриншоты; `@axe-core/playwright` подтвердил `0` нарушений WCAG 2.2 AA в **обеих темах**, `8/8` E2E-тестов пройдены.
+- Реализован `STEP 010.2`: два тематических студийных фона (`ThemeBackdrop`), бегущая строка фактов с кнопкой `Пауза / Пуск` и поддержкой `reduced-motion` (`EditorialMarquee`), `IntersectionObserver` scroll-reveal (`RevealBlock`), pointer spotlight (`SpotlightSurface`) и боковая панель `QuickInspectDrawer`.
+- Повторный прогон после финальной правки `STEP 010.2`: `git diff --name-only cfff3ec -- src/engine` пуст (`0` правок ядра); `npm run typecheck` (`0`), `npm run lint` (`0`), `npm run test:coverage` (`14/14`), `npm run build` (`504.52 kB` / `141.68 kB` gzip JS; `75.80 kB` / `27.64 kB` gzip CSS) и `npm run test:e2e` (`8/8 PASSED`, `0` ошибок консоли, `0` overflow `320–1920px`, `0` нарушений WCAG 2.2 AA в `Studio Light` и `Graphite Dark`).
+- Замеры Chrome DevTools на `http://127.0.0.1:4173/` после `STEP 010.2`: Lighthouse Accessibility **100**, Best Practices **100**, SEO **91**; cold trace LCP **354 ms**, CLS **0.00**.
 - Подробные материалы вынесены в [TEST_TRACEABILITY_MATRIX.md](./TEST_TRACEABILITY_MATRIX.md), [BUILD_REPORT.md](./BUILD_REPORT.md) и [SECURITY_REPORT.md](./SECURITY_REPORT.md).

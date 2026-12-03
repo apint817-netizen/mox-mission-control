@@ -1,3 +1,5 @@
+import { RevealBlock } from '../../components/motion/RevealBlock';
+import { SpotlightSurface } from '../../components/motion/SpotlightSurface';
 import {
   WORKFLOW_HIGHLIGHT_CASES,
   WORKFLOW_PRINCIPLES,
@@ -30,44 +32,49 @@ export function AiWorkflowPage() {
         </div>
       </section>
 
-      <section aria-labelledby="workflow-cases-heading" className="mt-8">
-        <h2
-          id="workflow-cases-heading"
-          className="type-mono-tag mb-4 text-[var(--accent-sand)]"
-        >
-          ТРИ ПОКАЗАТЕЛЬНЫХ ЭПИЗОДА КОНТРОЛЯ AI
-        </h2>
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          {WORKFLOW_HIGHLIGHT_CASES.map((item) => (
-            <article key={item.code} className="surface-panel-raised p-5">
-              <p className="type-mono-tag text-[10px] text-[var(--status-warning)]">{item.code}</p>
-              <h3 className="mt-1.5 text-sm font-bold text-[var(--text-primary)]">{item.title}</h3>
-              <dl className="mt-3 space-y-2 text-xs leading-relaxed">
-                <div>
-                  <dt className="font-semibold text-[var(--text-primary)]">Проблема</dt>
-                  <dd className="text-[var(--text-secondary)]">{item.problem}</dd>
-                </div>
-                <div>
-                  <dt className="font-semibold text-[var(--text-primary)]">Корректировка</dt>
-                  <dd className="text-[var(--text-secondary)]">{item.correction}</dd>
-                </div>
-                <div>
-                  <dt className="font-semibold text-[var(--text-primary)]">Как проверили</dt>
-                  <dd className="text-[var(--text-secondary)]">{item.verification}</dd>
-                </div>
-                <div className="border-t border-[var(--border-subtle)] pt-2">
-                  <dt className="type-mono-tag text-[10px] text-[var(--accent-sand)]">ВЫВОД</dt>
-                  <dd className="mt-0.5 text-[var(--text-primary)]">{item.lesson}</dd>
-                </div>
-              </dl>
-            </article>
-          ))}
-        </div>
-      </section>
+      <RevealBlock>
+        <section aria-labelledby="workflow-cases-heading" className="mt-8">
+          <h2
+            id="workflow-cases-heading"
+            className="type-mono-tag mb-4 text-[var(--accent-sand)]"
+          >
+            ТРИ ПОКАЗАТЕЛЬНЫХ ЭПИЗОДА КОНТРОЛЯ AI
+          </h2>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            {WORKFLOW_HIGHLIGHT_CASES.map((item) => (
+              <SpotlightSurface key={item.code} className="rounded-[var(--radius-md)]">
+                <article className="surface-panel-raised h-full p-5">
+                  <p className="type-mono-tag text-[10px] text-[var(--status-warning)]">{item.code}</p>
+                  <h3 className="mt-1.5 text-sm font-bold text-[var(--text-primary)]">{item.title}</h3>
+                  <dl className="mt-3 space-y-2 text-xs leading-relaxed">
+                    <div>
+                      <dt className="font-semibold text-[var(--text-primary)]">Проблема</dt>
+                      <dd className="text-[var(--text-secondary)]">{item.problem}</dd>
+                    </div>
+                    <div>
+                      <dt className="font-semibold text-[var(--text-primary)]">Корректировка</dt>
+                      <dd className="text-[var(--text-secondary)]">{item.correction}</dd>
+                    </div>
+                    <div>
+                      <dt className="font-semibold text-[var(--text-primary)]">Как проверили</dt>
+                      <dd className="text-[var(--text-secondary)]">{item.verification}</dd>
+                    </div>
+                    <div className="border-t border-[var(--border-subtle)] pt-2">
+                      <dt className="type-mono-tag text-[10px] text-[var(--accent-sand)]">ВЫВОД</dt>
+                      <dd className="mt-0.5 text-[var(--text-primary)]">{item.lesson}</dd>
+                    </div>
+                  </dl>
+                </article>
+              </SpotlightSurface>
+            ))}
+          </div>
+        </section>
+      </RevealBlock>
 
       <section aria-label="Этапы разработки" className="mt-8 space-y-5">
-        {WORKFLOW_STAGES.map((stage) => (
-          <article key={stage.id} className="surface-panel p-5 sm:p-6">
+        {WORKFLOW_STAGES.map((stage, idx) => (
+          <RevealBlock key={stage.id} delayMs={Math.min(idx * 40, 160)}>
+            <article className="surface-panel p-5 sm:p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
               <div>
                 <p className="type-mono-tag text-[var(--accent-sand)]">{stage.stepCode}</p>
@@ -140,6 +147,7 @@ export function AiWorkflowPage() {
               </div>
             </div>
           </article>
+          </RevealBlock>
         ))}
       </section>
     </div>

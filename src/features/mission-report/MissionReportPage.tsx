@@ -6,6 +6,7 @@ import { generateReport } from '../../engine/report';
 import { COMPETENCY_BY_ID } from '../../data/competencies';
 import { EVIDENCE_BY_ID } from '../../data/evidence';
 import { LiveSystemGraph } from '../system-graph/LiveSystemGraph';
+import { RevealBlock } from '../../components/motion/RevealBlock';
 
 const DEFAULT_READINESS = {
   label: 'UNVERIFIED · ПРОВЕРКИ НЕ ЗАВЕРШЕНЫ',
@@ -158,7 +159,8 @@ export function MissionReportPage() {
       </section>
 
       {/* Block 4 & 5: Release Gate Findings + Architectural Tradeoffs */}
-      <section className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <RevealBlock>
+        <section className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="surface-panel p-5 sm:p-6 lg:col-span-6">
           <p className="type-mono-tag text-[var(--accent-sand)]">
             4. ФАКТЫ И РЕЗУЛЬТАТЫ ПРОВЕРОК RELEASE GATE
@@ -221,9 +223,11 @@ export function MissionReportPage() {
           </div>
         </div>
       </section>
+      </RevealBlock>
 
       {/* Block 6: Why Work With Sarkis (>= 3 reasons tied to choices) */}
-      <section className="mt-8 surface-panel p-5 sm:p-6">
+      <RevealBlock delayMs={80}>
+        <section className="mt-8 surface-panel p-5 sm:p-6">
         <p className="type-mono-tag text-[var(--accent-sand)]">
           6. ПОЧЕМУ СО МНОЙ СТОИТ РАБОТАТЬ (РАСКРЫТЫЕ КОМПЕТЕНЦИИ: {report.competencyIds.length})
         </p>
@@ -252,6 +256,7 @@ export function MissionReportPage() {
           })}
         </div>
       </section>
+      </RevealBlock>
 
       {/* Block 7: Real Evidence & Next Navigation */}
       <section className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">

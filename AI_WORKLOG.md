@@ -145,6 +145,29 @@
 
 ---
 
+## STEP 010.2 — Modern Editorial Motion, фоновые рендеры и Quick Inspect Drawer
+- **Дата / время (локальное):** `2026-12-03` (~20 мин активной доработки)
+- **Статистика токенов:** `Not available`
+
+### Запрос Product Owner и архитектурные границы
+- После просмотра `STEP 010.1` Саркис запросил добавить современности и динамики: бегущие строки, всплывающие блоки и фоновые картинки.
+- Совместно с ChatGPT утверждена директива `STEP 010.2`: усилить визуальный уровень Creative Studio без изменения защищённого ядра (`src/engine/**`), без неона, без тяжёлых JS-анимаций и без нарушения `CLS 0.00` и контраста.
+
+### Реализованные изменения `STEP 010.2`
+- **Тематические архитектурные фоны (`src/assets/hero-backdrop-light.jpg`, `hero-backdrop-dark.jpg`, `ThemeBackdrop.tsx`):** Два сгенерированных студийных рендера без текста и шума (алебастр/шампань для `Studio Light` и матовый сланец/бронза для `Graphite Dark`), уложенных за градиентным скримом (`--backdrop-hero-scrim`, `--backdrop-band-scrim`) в Hero и верхнем баннере `/cases`.
+- **Editorial Marquee (`EditorialMarquee.tsx`):** Бегущая строка подтверждённых фактов (`ПВЗ Расчёт с мая 2026`, `9 точек · 17 продавцов`, `Our Finance · confirm-before-write · 0 дублей`, `Pure TS · 81 сценарий`) с паузой по hover/focus, отдельной доступной кнопкой `Пауза / Пуск` и статичным переносом при `prefers-reduced-motion: reduce`.
+- **Scroll Reveal & Pointer Spotlight (`RevealBlock.tsx`, `SpotlightSurface.tsx`, `HeroSystemPreview.tsx`):** Плавный `IntersectionObserver`-reveal (`opacity` + `transform`, `cubic-bezier(0.16, 1, 0.3, 1)`) с fallback от залипания пустых секций при статичных снимках, лёгкое свечение карточки под курсором и компактные полупрозрачные плашки в `HeroSystemPreview`.
+- **Единый всплывающий паттерн `QuickInspectDrawer.tsx`:** Доступная боковая панель быстрого разбора миссий и реальных кейсов (кнопка `Разбор` / `Быстрый разбор`, закрытие по `Escape` и клику по фону, возврат фокуса).
+
+### Верификация `STEP 010.2`
+- `git diff --name-only cfff3ec -- src/engine`: `0` изменённых файлов в защищённом ядре.
+- `npm run typecheck`, `npm run lint`, `npm run test:coverage` (`14/14` Vitest), `npm run build` (`dist/index.html` + `504.52 kB` JS / `141.68 kB` gzip; `75.80 kB` CSS / `27.64 kB` gzip) — **PASS**.
+- `npm run test:e2e`: `8/8 PASSED` (включая проверку переключателя `Пауза / Пуск` в marquee, открытие/закрытие `QuickInspectDrawer` по `Escape` и `0` нарушений WCAG 2.2 AA в `Studio Light` и `Graphite Dark`).
+- **Lighthouse (`http://127.0.0.1:4173/`, desktop):** Accessibility **100**, Best Practices **100**, SEO **91**.
+- **Performance Trace (cold load):** LCP **354 ms**, CLS **0.00**.
+
+---
+
 ## Возможные дальнейшие улучшения (Post-Test Scope)
 1. **Серверная синхронизация (Backend + PostgreSQL / Supabase):** При переводе из формата тестового задания в постоянный командный инструмент — сохранение прохождений и шаринг ссылок на конкретную конфигурацию между участниками.
 2. **Интерактивная дифф-сравнительница вариантов:** Сравнение двух конфигураций одной миссии рядом («быстрый пилот» vs «полный контур») на едином экране `Live System Graph`.

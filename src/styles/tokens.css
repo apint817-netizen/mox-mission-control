@@ -56,11 +56,22 @@
   --radius-md: 8px;
   --radius-lg: 12px;
 
-  /* Motion Tokens (aligned with transitions-dev) */
+  /* Motion Tokens (aligned with transitions-dev + motion-design) */
   --duration-quick: 150ms;
   --duration-fast: 220ms;
   --duration-medium: 320ms;
+  --duration-reveal: 360ms;
   --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-cinematic: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Editorial Hero Backdrop & Spotlight Surface Tokens */
+  --backdrop-hero-scrim:
+    linear-gradient(180deg, rgba(245, 241, 232, 0.2) 0%, rgba(245, 241, 232, 0) 30%, rgba(245, 241, 232, 0.92) 100%),
+    linear-gradient(96deg, rgba(245, 241, 232, 0.96) 0%, rgba(245, 241, 232, 0.88) 44%, rgba(245, 241, 232, 0.24) 82%, rgba(245, 241, 232, 0.64) 100%);
+  --backdrop-band-scrim:
+    linear-gradient(180deg, rgba(245, 241, 232, 0.86) 0%, rgba(245, 241, 232, 0.45) 55%, rgba(245, 241, 232, 0.92) 100%);
+  --spotlight-sheen: rgba(144, 69, 47, 0.08);
+  --glass-chip-bg: rgba(255, 252, 246, 0.84);
 
   /* Layout */
   --container-max: 1440px;
@@ -106,4 +117,13 @@
   --graph-node-selected: #272c28;
   --graph-edge-default: #525c51;
   --arrow-fill: #8d998b;
+
+  /* Editorial Hero Backdrop & Spotlight Surface Tokens */
+  --backdrop-hero-scrim:
+    linear-gradient(180deg, rgba(20, 22, 21, 0.28) 0%, rgba(20, 22, 21, 0) 35%, rgba(20, 22, 21, 0.94) 100%),
+    linear-gradient(96deg, rgba(20, 22, 21, 0.94) 0%, rgba(20, 22, 21, 0.84) 46%, rgba(20, 22, 21, 0.44) 80%, rgba(20, 22, 21, 0.8) 100%);
+  --backdrop-band-scrim:
+    linear-gradient(180deg, rgba(20, 22, 21, 0.92) 0%, rgba(20, 22, 21, 0.7) 55%, rgba(20, 22, 21, 0.94) 100%);
+  --spotlight-sheen: rgba(200, 181, 141, 0.11);
+  --glass-chip-bg: rgba(29, 33, 30, 0.78);
 }

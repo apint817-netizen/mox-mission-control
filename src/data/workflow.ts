@@ -181,4 +181,23 @@ export const WORKFLOW_STAGES: WorkflowStage[] = [
       'Повторный прогон Playwright + @axe-core/playwright в ОБЕИХ темах (Studio Light и Graphite Dark): 0 нарушений WCAG 2.2 AA, 8/8 E2E PASS, 14/14 Vitest PASS, ручной визуальный осмотр новых скриншотов.',
     tokenStats: 'Not available',
   },
+  {
+    id: 'wf_step_010_02',
+    stepCode: 'STEP 010.2',
+    title: 'Modern Editorial Motion, фоновые рендеры и Quick Inspect Drawer',
+    timing: '2026-12-03 · ~20 мин активной доработки',
+    participants: 'Саркис (Product Owner) · ChatGPT (Art Direction) · Antigravity',
+    toolsAndSkills: [
+      'Subagents: image-generator (генерация 2 архитектурных фонов без текста под Studio Light и Graphite Dark)',
+      'Skills: motion-design, transitions-dev, ui-visual-composition',
+      'Pure CSS Keyframes + IntersectionObserver + Pointer Spotlight (0 лишних зависимостей)',
+    ],
+    keyPrompt:
+      'По запросу Саркиса добавить современности без визуального шума и неона: 2 тематических архитектурных рендера за градиентным скримом, 1 бегущая строка фактов с паузой по наведению/фокусу, плавный scroll-reveal секций, тонкий hover spotlight и всплывающий Quick Inspect Drawer для быстрого разбора миссий и кейсов.',
+    outcome:
+      'Защищённое ядро (src/engine/**) сохранено на 100% нетронутым; добавлены модули EditorialMarquee, RevealBlock, ThemeBackdrop, SpotlightSurface и QuickInspectDrawer с полной поддержкой prefers-reduced-motion и сохранением CLS 0.00.',
+    verification:
+      'Полный прогон typecheck, lint, Vitest (14/14), Vite build, Playwright + @axe-core/playwright в Studio Light и Graphite Dark и Lighthouse/Trace аудит.',
+    tokenStats: 'Not available',
+  },
 ];
