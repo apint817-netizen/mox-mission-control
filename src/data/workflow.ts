@@ -219,4 +219,23 @@ export const WORKFLOW_STAGES: WorkflowStage[] = [
       'typecheck (0), lint (0), Vitest 14/14, Playwright 8/8 (включая проверку animationPlayState === running на hover по marquee и 0 нарушений WCAG 2.2 AA в обеих темах), cold LCP 294 ms, INP 13 ms, CLS 0.00.',
     tokenStats: 'Not available',
   },
+  {
+    id: 'wf_step_011',
+    stepCode: 'STEP 011',
+    title: 'Security Gate, публикация GitHub и деплой на GitHub Pages',
+    timing: '2026-12-03 18:26–19:08 (~42 мин)',
+    participants: 'Саркис (PO) · ChatGPT (Tech Lead) · Antigravity',
+    toolsAndSkills: [
+      'GitHub CLI (gh) + GitHub Actions (actions/deploy-pages@v4)',
+      'npm audit + Git history secret scan',
+      'Chrome DevTools MCP (production HTTP/console/network check, Lighthouse 100/100/100, cold trace)',
+    ],
+    keyPrompt:
+      'Саркис утвердил публикацию репозитория на GitHub и деплой прямо внутри GitHub Pages. Провести Pre-Push Security Gate, настроить base и HTTP 200 entrypoints в CI, задеплоить и проверить боевую ссылку без авторизации и консольных ошибок.',
+    outcome:
+      'Открыт публичный репозиторий github.com/apint817-netizen/mox-mission-control (main) и опубликовано рабочее приложение на apint817-netizen.github.io/mox-mission-control/ (все 9 прямых маршрутов возвращают HTTP 200).',
+    verification:
+      'Production Lighthouse (desktop): Accessibility 100, Best Practices 100, SEO 100, Agentic Browsing 100; CLS 0.00, 0 console/network errors; 0 уязвимостей и 0 секретов в коде и истории Git.',
+    tokenStats: 'Not available',
+  },
 ];

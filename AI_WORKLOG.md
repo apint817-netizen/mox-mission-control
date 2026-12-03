@@ -189,10 +189,18 @@
 
 ---
 
-## STEP 011 (часть 1) — Фиксация приёмки PO, Pre-Push Security Gate и публикация на GitHub
-- **Дата / время (локальное):** `2026-12-03`
-- **Фактическая обратная связь Саркиса (Product Owner):** После проверки обновлённой локальной версии `9c3cf56` оценил результат как «Вроде неплохо» и дал команду на публикацию: «1. На гитхаб, 2. С чатом обсуди».
-- **Согласование с ChatGPT (Technical Lead):** Утверждён план публикации нового публичного репозитория `apint817-netizen/mox-mission-control` (`main`), Pre-Push Security Gate (`0` уязвимостей `npm audit`, `0` секретов/токенов в tracked-файлах и истории Git) и дальнейший бесплатный деплой на Vercel (`sarkis-mission-control`) поверх готового `vercel.json` после явной авторизации в Vercel Dashboard пользователем.
+## STEP 011 — Фиксация приёмки PO, Pre-Push Security Gate, GitHub и GitHub Pages
+- **Дата / время (локальное):** `2026-12-03 18:26–19:08` (UTC+3)
+- **Фактическая обратная связь Саркиса (Product Owner):** После проверки обновлённой локальной версии `9c3cf56` оценил результат как «Вроде неплохо», дал команду на публикацию «1. На гитхаб, 2. С чатом обсуди», а после согласования плана с ChatGPT утвердил деплой напрямую через **GitHub Pages** («GitHub Pages прямо внутри GitHub»).
+- **Pre-Push Security Gate & GitHub Publication (`dd07ddd` → `c18db5c`):**
+  - Создан публичный репозиторий https://github.com/apint817-netizen/mox-mission-control (`main`), `npm audit` и `npm audit --omit=dev`: `0` уязвимостей, поиск секретов/ключей/токенов в tracked-файлах и истории Git: `0` совпадений, `src/engine/` без изменений относительно `cfff3ec`.
+- **Настройка и публикация GitHub Pages (`.github/workflows/deploy.yml`, `vite.config.ts`, `App.tsx`, `public/robots.txt`, `src/data/stack.ts`):**
+  - Настроен условный `base: '/mox-mission-control/'` при сборке в Actions (`GITHUB_PAGES=true`) и `<BrowserRouter basename={import.meta.env.BASE_URL}>` без поломки локального `npm run test:e2e`.
+  - В CI-пайплайне для всех 9 вложенных маршрутов (`/workflow`, `/stack`, `/cases`, `/mission/{operations,scale,intelligence}`, `/mission/*/report`) копируются entry-файлы `index.html`, чтобы прямые переходы возвращали HTTP `200` без ошибок 404 в консоли.
+- **Живая проверка боевой ссылки (`https://apint817-netizen.github.io/mox-mission-control/`):**
+  - Из РФ без авторизации/VPN все 9 проверенных URL (главная, `/workflow/`, `/stack/`, `/cases/`, `/mission/operations/`, `/mission/scale/`, `/mission/intelligence/`, `/robots.txt`, `/favicon.svg`) отдали **HTTP 200**; все 20 ресурсов страницы (JS/CSS/локальные WOFF2/WebP/SVG) загрузились с кодом `200`; `0` ошибок консоли и `0` ошибок сети, в том числе при прямом переходе на `/mission/operations/` и открытии `QuickInspectDrawer`.
+  - **Lighthouse (production desktop):** Accessibility **100**, Best Practices **100**, SEO **100**, Agentic Browsing **100** (`52` passed, `0` failed; полный Lighthouse Performance Score в MCP-инструменте исключён — `NOT AVAILABLE`).
+  - **Cold Trace (production, `ignoreCache: true`):** **CLS 0.00**, **LCP 6159 ms** (из-за холодной загрузки TLS/бандла через CDN GitHub Pages из РФ; локальный trace: `294 ms`). Firefox/WebKit и отдельный mobile trace в production имеют статус `NOT TESTED`.
 
 ---
 
