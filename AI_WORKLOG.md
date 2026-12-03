@@ -156,6 +156,15 @@
 ### Реализованные изменения `STEP 010.2`
 - **Тематические архитектурные фоны (`src/assets/hero-backdrop-light.webp`, `hero-backdrop-dark.webp`, `ThemeBackdrop.tsx`):** Два сгенерированных студийных рендера без текста (происхождение: субагент Antigravity `image-generator` / модель Imagen; алебастр/шампань для `Studio Light` и матовый сланец/бронза для `Graphite Dark`), оптимизированные из JPG в WebP (`17.59 КБ` и `23.90 КБ`), уложенные за градиентным скримом в Hero и верхнем баннере `/cases`.
 - **Editorial Marquee (`EditorialMarquee.tsx`):** Непрерывная бегущая строка подтверждённых фактов (`ПВЗ Расчёт · в работе с мая 2026`, `Дым Лояльность · 9 точек · 17 продавцов`, `Our Finance · локальный тест confirm-before-write · без дублей`, `Pure TypeScript Core · 81 сценарий`) с кнопкой доступности `Пауза / Пуск` и статичным переносом при `prefers-reduced-motion: reduce`.
+- **Scroll Reveal & Pointer Spotlight (`RevealBlock.tsx`, `SpotlightSurface.tsx`, `HeroSystemPreview.tsx`):** Плавный `IntersectionObserver`-reveal (`opacity` + `transform`, `cubic-bezier(0.16, 1, 0.3, 1)`) с fallback от залипания пустых секций при статичных снимках, лёгкое свечение карточки под курсором и компактные полупрозрачные плашки в `HeroSystemPreview`.
+- **Единый всплывающий паттерн `QuickInspectDrawer.tsx`:** Доступная боковая панель быстрого разбора миссий и реальных кейсов (кнопка `Разбор` / `Быстрый разбор`, закрытие по `Escape` и клику по фону, возврат фокуса).
+
+### Верификация `STEP 010.2`
+- `git diff --name-only cfff3ec -- src/engine`: `0` изменённых файлов в защищённом ядре.
+- `npm run typecheck`, `npm run lint`, `npm run test:coverage` (`14/14` Vitest), `npm run build` (`dist/index.html` + `504.52 kB` JS / `141.68 kB` gzip; `75.80 kB` CSS / `27.64 kB` gzip) — **PASS**.
+- `npm run test:e2e`: `8/8 PASSED` (включая проверку переключателя `Пауза / Пуск` в marquee, открытие/закрытие `QuickInspectDrawer` по `Escape` и `0` нарушений WCAG 2.2 AA в `Studio Light` и `Graphite Dark`).
+- **Lighthouse (`http://127.0.0.1:4173/`, desktop):** Accessibility **100**, Best Practices **100**, SEO **91**.
+- **Performance Trace (cold load):** LCP **354 ms**, CLS **0.00**.
 
 ---
 
@@ -177,15 +186,13 @@
 - `npm run typecheck`, `npm run lint`, `npm run build` — **PASS**.
 - `npm run test:e2e`: `8/8 PASSED` (проверено сохранение `animationPlayState === 'running'` на hover по marquee, переключатель `Пауза / Пуск`, `QuickInspectDrawer` и `0` нарушений WCAG 2.2 AA в обеих темах).
 - **Lighthouse (desktop):** Accessibility **100**, Best Practices **100**, SEO **91**; **Trace (cold):** LCP **294 ms**, INP **13 ms**, CLS **0.00**.
-- **Scroll Reveal & Pointer Spotlight (`RevealBlock.tsx`, `SpotlightSurface.tsx`, `HeroSystemPreview.tsx`):** Плавный `IntersectionObserver`-reveal (`opacity` + `transform`, `cubic-bezier(0.16, 1, 0.3, 1)`) с fallback от залипания пустых секций при статичных снимках, лёгкое свечение карточки под курсором и компактные полупрозрачные плашки в `HeroSystemPreview`.
-- **Единый всплывающий паттерн `QuickInspectDrawer.tsx`:** Доступная боковая панель быстрого разбора миссий и реальных кейсов (кнопка `Разбор` / `Быстрый разбор`, закрытие по `Escape` и клику по фону, возврат фокуса).
 
-### Верификация `STEP 010.2`
-- `git diff --name-only cfff3ec -- src/engine`: `0` изменённых файлов в защищённом ядре.
-- `npm run typecheck`, `npm run lint`, `npm run test:coverage` (`14/14` Vitest), `npm run build` (`dist/index.html` + `504.52 kB` JS / `141.68 kB` gzip; `75.80 kB` CSS / `27.64 kB` gzip) — **PASS**.
-- `npm run test:e2e`: `8/8 PASSED` (включая проверку переключателя `Пауза / Пуск` в marquee, открытие/закрытие `QuickInspectDrawer` по `Escape` и `0` нарушений WCAG 2.2 AA в `Studio Light` и `Graphite Dark`).
-- **Lighthouse (`http://127.0.0.1:4173/`, desktop):** Accessibility **100**, Best Practices **100**, SEO **91**.
-- **Performance Trace (cold load):** LCP **354 ms**, CLS **0.00**.
+---
+
+## STEP 011 (часть 1) — Фиксация приёмки PO, Pre-Push Security Gate и публикация на GitHub
+- **Дата / время (локальное):** `2026-12-03`
+- **Фактическая обратная связь Саркиса (Product Owner):** После проверки обновлённой локальной версии `9c3cf56` оценил результат как «Вроде неплохо» и дал команду на публикацию: «1. На гитхаб, 2. С чатом обсуди».
+- **Согласование с ChatGPT (Technical Lead):** Утверждён план публикации нового публичного репозитория `apint817-netizen/mox-mission-control` (`main`), Pre-Push Security Gate (`0` уязвимостей `npm audit`, `0` секретов/токенов в tracked-файлах и истории Git) и дальнейший бесплатный деплой на Vercel (`sarkis-mission-control`) поверх готового `vercel.json` после явной авторизации в Vercel Dashboard пользователем.
 
 ---
 
